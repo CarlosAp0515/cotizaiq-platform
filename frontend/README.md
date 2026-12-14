@@ -1,0 +1,1 @@
+# Frontend - CotizaIQ (React + TypeScript)
