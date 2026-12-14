@@ -1,0 +1,47 @@
+name: CI Quality Checks
+
+on:
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  check-structure-and-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check Frontend Build
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            cd frontend && npm ci && npm run build
+          else
+            echo "Frontend aún no inicializado, check omitido."
+          fi
+
+      - name: Check Backend Build
+        run: |
+          if [ -f "backend/package.json" ]; then
+            cd backend && npm ci && npm run build
+          else
+            echo "Backend aún no inicializado, check omitido."
+          fi
+
+      - name: Setup Python for Data & AI
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python Scripts Syntax
+        run: |
+          PY_FILES=$(find data-ai -name "*.py" 2>/dev/null)
+          if [ -n "$PY_FILES" ]; then
+            python -m py_compile $PY_FILES
+          else
+            echo "Scripts Python aún no inicializados, check omitido."
+          fi

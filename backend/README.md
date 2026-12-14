@@ -1,0 +1,1 @@
+# Backend - CotizaIQ (NestJS + TypeScript)
