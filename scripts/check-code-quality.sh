@@ -33,7 +33,7 @@ if [[ -d "backend" && -f "backend/package.json" ]]; then
   fi
 
   echo "   🔹 Formateo de código (Prettier)..."
-  if ! ./node_modules/.bin/prettier --check "src/**/*.ts" "test/**/*.ts"; then
+  if ! npx prettier --check "src/**/*.ts" "test/**/*.ts"; then
     echo "❌ Error de formato de código detectado."
     errors=1
   fi

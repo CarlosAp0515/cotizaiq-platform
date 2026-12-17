@@ -65,14 +65,15 @@ jobs:
       - name: Audit Clean Architecture boundaries
         run: bash scripts/check-clean-architecture.sh
 
-      - name: Verify Code Quality suite
-        run: bash scripts/check-code-quality.sh
-
       - name: Set up Node.js
         if: ${{ hashFiles('backend/package.json') != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Verify Code Quality suite
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        run: bash scripts/check-code-quality.sh
 
       - name: Format, lint, typecheck, test, and build backend
         if: ${{ hashFiles('backend/package.json') != '' }}
