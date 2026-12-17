@@ -31,6 +31,7 @@ jobs:
           CI: true
         run: |
           npm ci
+          npm audit --audit-level=high
           ./node_modules/.bin/prettier --check "src/**/*.{ts,tsx,js,jsx,css}"
           npm run lint
           npm run typecheck
@@ -80,6 +81,7 @@ jobs:
           PORT: 3000
         run: |
           npm ci
+          npm audit --audit-level=high
           ./node_modules/.bin/prettier --check "src/**/*.ts" "test/**/*.ts"
           npm run lint
           npm run typecheck
@@ -98,18 +100,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Python
-        if: ${{ hashFiles('data-ai/**/*.py') != '' }}
+        if: ${{ hashFiles('data-ai/**/*.py', 'data-ai/requirements*.txt') != '' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install Python dependencies
-        if: ${{ hashFiles('data-ai/**/*.py') != '' }}
+      - name: Install Python dependencies and audit tool
+        if: ${{ hashFiles('data-ai/requirements*.txt') != '' }}
         working-directory: data-ai
         run: |
           python -m pip install -r requirements-dev.txt
           if [ -f requirements.txt ]; then
             python -m pip install -r requirements.txt
+          fi
+
+      - name: Audit Python dependencies
+        if: ${{ hashFiles('data-ai/requirements*.txt') != '' }}
+        working-directory: data-ai
+        run: |
+          pip-audit -r requirements-dev.txt
+          if [ -f requirements.txt ]; then
+            pip-audit -r requirements.txt
           fi
 
       - name: Lint, format, test, and compile Python
