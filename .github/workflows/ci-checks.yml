@@ -71,6 +71,11 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install backend dependencies
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        working-directory: backend
+        run: npm ci
+
       - name: Verify Code Quality suite
         if: ${{ hashFiles('backend/package.json') != '' }}
         run: bash scripts/check-code-quality.sh
