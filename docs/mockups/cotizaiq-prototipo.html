@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CotizaIQ | Mercado inteligente — Prototipo interactivo (HT-06)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#102F28',
+              800: '#163D34',
+              700: '#1D4E42',
+            },
+            brand: {
+              DEFAULT: '#087F5B',
+              hover: '#066B4C',
+              soft: '#DCECE4',
+              subtle: '#EEF6F2',
+            },
+            limeiq: {
+              DEFAULT: '#C8F36A',
+              hover: '#B9EA50',
+              soft: '#F1FBD9',
+            },
+            canvas: '#F8F8F2',
+            ink: {
+              DEFAULT: '#172B27',
+              secondary: '#61736D',
+              muted: '#7B8C86',
+            },
+            line: '#E3E9E5',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            num: ['"Manrope"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 1px 2px rgba(16, 47, 40, 0.04), 0 4px 16px rgba(16, 47, 40, 0.04)',
+            card: '0 2px 6px rgba(16, 47, 40, 0.05), 0 12px 28px -8px rgba(16, 47, 40, 0.08)',
+            hero: '0 20px 44px -16px rgba(16, 47, 40, 0.35)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --color-forest: #102F28;
+      --color-brand: #087F5B;
+      --color-lime: #C8F36A;
+      --color-canvas: #F8F8F2;
+      --color-mist: #DCECE4;
+      --color-ink: #172B27;
+      --color-ink-secondary: #61736D;
+      --color-line: #E3E9E5;
+    }
+
+    body {
+      background-color: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    *:focus-visible {
+      outline: 2px solid #087F5B;
+      outline-offset: 2px;
+    }
+
+    .view-enter {
+      animation: viewFade 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #ECEFE9 25%, #F5F7F3 50%, #ECEFE9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-enter, .shimmer {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- SIDEBAR ESCRITORIO -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[272px] lg:fixed lg:inset-y-0 bg-white border-r border-line z-30">
+      <div class="px-6 pt-6 pb-5 border-b border-line/70">
+        <a href="#comparador" onclick="navigate('comparador'); return false;" class="flex items-center gap-3 group" aria-label="CotizaIQ Inicio">
+          <div class="w-10 h-10 rounded-xl bg-forest flex items-center justify-center shadow-soft shrink-0">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M5 11.5H23L21.1 21.2C20.8 22.7 19.5 23.8 18 23.8H10C8.5 23.8 7.2 22.7 6.9 21.2L5 11.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9.5 11.5L13 6.2M18.5 11.5L15 6.2" stroke="#C8F36A" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10.5 18.2L13.2 15.6L15.2 17.5L18.2 14.3" stroke="#C8F36A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg font-extrabold tracking-tight text-forest">Cotiza<span class="text-brand">IQ</span></span>
+            </div>
+            <p class="text-[11px] font-medium text-ink-secondary leading-tight">Mercado inteligente</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="flex-1 px-4 py-5 space-y-1.5" aria-label="Navegación principal">
+        <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Flujo de compra</p>
+        <div id="desktop-nav-items" class="space-y-1"></div>
+      </nav>
+
+      <div class="p-4 space-y-3 border-t border-line/70">
+        <div class="rounded-2xl bg-forest text-white p-4 relative overflow-hidden">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-limeiq"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-limeiq">Piloto Barranquilla</span>
+          </div>
+          <p class="text-xs text-white/85 leading-relaxed">
+            Datos de demostración con 3 sucursales cercanas y referencias idénticas.
+          </p>
+          <button onclick="toggleQaDrawer()" class="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold py-2 px-3 transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            Escenarios y estados QA
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- HEADER MÓVIL -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-line px-4 py-3 flex items-center justify-between">
+      <a href="#comparador" onclick="navigate('comparador'); return false;" class="flex items-center gap-2.5" aria-label="CotizaIQ Inicio">
+        <div class="w-8 h-8 rounded-lg bg-forest flex items-center justify-center">
+          <svg width="19" height="19" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M5 11.5H23L21.1 21.2C20.8 22.7 19.5 23.8 18 23.8H10C8.5 23.8 7.2 22.7 6.9 21.2L5 11.5Z" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M9.5 11.5L13 6.2M18.5 11.5L15 6.2" stroke="#C8F36A" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M10.5 18.2L13.2 15.6L15.2 17.5L18.2 14.3" stroke="#C8F36A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-base font-extrabold tracking-tight text-forest">Cotiza<span class="text-brand">IQ</span></span>
+          <span class="block text-[10px] font-medium text-ink-secondary -mt-0.5">Demo · Barranquilla</span>
+        </div>
+      </a>
+      <button onclick="toggleQaDrawer()" class="inline-flex items-center gap-1.5 rounded-xl bg-brand-subtle text-forest px-3 py-1.5 text-xs font-semibold border border-brand-soft" aria-label="Abrir simulador de escenarios y estados">
+        <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-brand"></i>
+        Estados QA
+      </button>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 lg:pl-[272px] pb-24 lg:pb-12 min-w-0">
+      <!-- Barra superior sutil de contexto -->
+      <div class="hidden lg:flex items-center justify-between px-8 py-4 border-b border-line/70 bg-canvas/90 backdrop-blur sticky top-0 z-20">
+        <div class="flex items-center gap-3 text-xs text-ink-secondary">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-line font-medium text-ink">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand"></i>
+            Barranquilla · 3 sucursales
+          </span>
+          <span id="top-context-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-subtle text-forest font-medium"></span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs text-ink-secondary">Prototipo interactivo <strong class="text-ink">HT-06</strong></span>
+          <button onclick="toggleQaDrawer()" class="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-brand-subtle border border-line px-3 py-1.5 text-xs font-semibold text-forest transition">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-brand"></i>
+            Simular estados
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor de vista activa -->
+      <div id="main-content" class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 lg:pt-7"></div>
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR MÓVIL -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line px-2 py-1.5" aria-label="Navegación móvil">
+      <div id="mobile-nav-items" class="grid grid-cols-5 gap-1"></div>
+    </nav>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="flex items-center gap-2.5 rounded-2xl bg-forest text-white px-4 py-3 shadow-hero text-sm font-medium">
+      <i data-lucide="badge-check" class="w-4 h-4 text-limeiq shrink-0"></i>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <!-- DRAWER DE ESCENARIOS Y ESTADOS QA -->
+  <div id="qa-backdrop" onclick="toggleQaDrawer(false)" class="fixed inset-0 bg-forest/35 backdrop-blur-[2px] z-40 hidden"></div>
+  <aside id="qa-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-sm bg-white border-l border-line shadow-2xl z-50 translate-x-full transition-transform duration-200 flex flex-col" aria-label="Simulador de escenarios y estados">
+    <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-forest">Escenarios y estados QA</h2>
+        <p class="text-xs text-ink-secondary">Prueba todos los casos de HT-06 y la guía</p>
+      </div>
+      <button onclick="toggleQaDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-canvas flex items-center justify-center text-ink-secondary" aria-label="Cerrar panel">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="p-5 space-y-5 overflow-y-auto flex-1">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5">Escenarios de transporte (Guía)</p>
+        <div class="space-y-2">
+          <button onclick="applyScenario('sc1')" class="w-full text-left p-3 rounded-xl border border-line hover:border-brand hover:bg-brand-subtle/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-forest">Escenario 1 · Visita adicional $1.000</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-limeiq text-forest">Ahorra $700</span>
+            </div>
+            <p class="text-xs text-ink-secondary mt-0.5">B + C ($44.600) vs Tienda B ($45.300)</p>
+          </button>
+          <button onclick="applyScenario('sc2')" class="w-full text-left p-3 rounded-xl border border-line hover:border-brand hover:bg-brand-subtle/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-forest">Escenario 2 · Visita adicional $1.700</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-forest">Empate</span>
+            </div>
+            <p class="text-xs text-ink-secondary mt-0.5">B + C ($45.300) = Tienda B ($45.300) · Preferir 1 visita</p>
+          </button>
+          <button onclick="applyScenario('sc3')" class="w-full text-left p-3 rounded-xl border border-line hover:border-brand hover:bg-brand-subtle/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-forest">Escenario 3 · Visita adicional $5.000</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">1 visita</span>
+            </div>
+            <p class="text-xs text-ink-secondary mt-0.5">Tienda B ($45.300) evita gastar $3.300 más</p>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5">Estados obligatorios de UX</p>
+        <div class="space-y-2">
+          <button onclick="applyScenario('missing-eggs')" class="w-full text-left p-3 rounded-xl border border-line hover:border-red-300 hover:bg-red-50/50 transition">
+            <span class="text-sm font-semibold text-forest block">Sin combinación completa (Faltan huevos)</span>
+            <span class="text-xs text-ink-secondary">Quita Huevos Kikes de todas las tiendas · No declara ganador</span>
+          </button>
+          <button onclick="applyScenario('incomplete-store')" class="w-full text-left p-3 rounded-xl border border-line hover:border-amber-300 hover:bg-amber-50/50 transition">
+            <span class="text-sm font-semibold text-forest block">Tienda individual incompleta</span>
+            <span class="text-xs text-ink-secondary">Tienda A sin aceite · Oculta % de ahorro frente a incompletas</span>
+          </button>
+          <button onclick="applyScenario('pending-price')" class="w-full text-left p-3 rounded-xl border border-line hover:border-amber-300 hover:bg-amber-50/50 transition">
+            <span class="text-sm font-semibold text-forest block">Precio pendiente de confirmación (HU-12)</span>
+            <span class="text-xs text-ink-secondary">Arroz Diana en Tienda C vencido · No confirma ganador</span>
+          </button>
+          <button onclick="applyScenario('loading')" class="w-full text-left p-3 rounded-xl border border-line hover:border-brand transition">
+            <span class="text-sm font-semibold text-forest block">Estado de carga (Skeleton)</span>
+            <span class="text-xs text-ink-secondary">Muestra skeletons y mensaje contextual</span>
+          </button>
+          <button onclick="applyScenario('error')" class="w-full text-left p-3 rounded-xl border border-line hover:border-red-300 transition">
+            <span class="text-sm font-semibold text-forest block">Estado de error + Reintentar</span>
+            <span class="text-xs text-ink-secondary">Conserva lista y preferencias intactas</span>
+          </button>
+          <button onclick="applyScenario('empty')" class="w-full text-left p-3 rounded-xl border border-line hover:border-brand transition">
+            <span class="text-sm font-semibold text-forest block">Estado vacío (Lista sin productos)</span>
+            <span class="text-xs text-ink-secondary">Muestra ilustración minimalista de canasta</span>
+          </button>
+        </div>
+      </div>
+
+      <button onclick="resetDemo()" class="w-full rounded-xl border border-line py-2.5 text-xs font-semibold text-ink-secondary hover:text-forest hover:bg-canvas transition">
+        Restaurar datos iniciales de demostración
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // DATOS DE DEMOSTRACIÓN (PILOTO BARRANQUILLA · REFERENCIAS IDÉNTICAS)
+    // =========================================================================
+    const STORES = [
+      { id: 'A', name: 'Tienda A', sector: 'Alto Prado · 1,2 km', short: 'Tienda A' },
+      { id: 'B', name: 'Tienda B', sector: 'Villa Country · 1,6 km', short: 'Tienda B' },
+      { id: 'C', name: 'Tienda C', sector: 'Riomar · 2,1 km', short: 'Tienda C' },
+    ];
+
+    const BASE_OBS = '22 dic, 10:30 a. m.';
+
+    const CATALOG = [
+      {
+        id: 'arroz-diana-500',
+        name: 'Arroz Diana',
+        brand: 'Diana',
+        presentation: '500 g',
+        category: 'Granos',
+        ean: '7702001001014',
+        prices: {
+          A: { price: 5600, obs: BASE_OBS, status: 'valid' },
+          B: { price: 5200, obs: BASE_OBS, status: 'valid' },
+          C: { price: 4800, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'huevos-kikes-12',
+        name: 'Huevos Kikes',
+        brand: 'Kikes',
+        presentation: '12 unidades · AA',
+        category: 'Proteína',
+        ean: '7702001002028',
+        prices: {
+          A: { price: 16000, obs: BASE_OBS, status: 'valid' },
+          B: { price: 14000, obs: BASE_OBS, status: 'valid' },
+          C: { price: 17000, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'leche-alqueria-900',
+        name: 'Leche Alquería',
+        brand: 'Alquería',
+        presentation: '900 ml · Entera',
+        category: 'Lácteos',
+        ean: '7702001003032',
+        prices: {
+          A: { price: 4300, obs: BASE_OBS, status: 'valid' },
+          B: { price: 4200, obs: BASE_OBS, status: 'valid' },
+          C: { price: 3900, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'aceite-premier-900',
+        name: 'Aceite Premier',
+        brand: 'Premier',
+        presentation: '900 ml · Girasol',
+        category: 'Despensa',
+        ean: '7702001004046',
+        prices: {
+          A: { price: 12300, obs: BASE_OBS, status: 'valid' },
+          B: { price: 12900, obs: BASE_OBS, status: 'valid' },
+          C: { price: 11900, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'pechuga-pollo-500',
+        name: 'Pechuga de pollo',
+        brand: 'Mac Pollo',
+        presentation: '500 g · Bandeja',
+        category: 'Proteína',
+        ean: '7702001005050',
+        prices: {
+          A: { price: 9000, obs: BASE_OBS, status: 'valid' },
+          B: { price: 9000, obs: BASE_OBS, status: 'valid' },
+          C: { price: 9000, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'cafe-sello-rojo-250',
+        name: 'Café Sello Rojo',
+        brand: 'Sello Rojo',
+        presentation: '250 g · Molido',
+        category: 'Bebidas',
+        ean: '7702001006064',
+        prices: {
+          A: { price: 11800, obs: BASE_OBS, status: 'valid' },
+          B: { price: 11200, obs: BASE_OBS, status: 'valid' },
+          C: { price: 11500, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'pasta-doria-500',
+        name: 'Spaghetti Doria',
+        brand: 'Doria',
+        presentation: '500 g',
+        category: 'Granos',
+        ean: '7702001007078',
+        prices: {
+          A: { price: 4600, obs: BASE_OBS, status: 'valid' },
+          B: { price: 4400, obs: BASE_OBS, status: 'valid' },
+          C: { price: 4500, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+      {
+        id: 'azucar-manuelita-1000',
+        name: 'Azúcar Manuelita',
+        brand: 'Manuelita',
+        presentation: '1 kg · Morena',
+        category: 'Despensa',
+        ean: '7702001008082',
+        prices: {
+          A: { price: 5400, obs: BASE_OBS, status: 'valid' },
+          B: { price: 5100, obs: BASE_OBS, status: 'valid' },
+          C: { price: 5300, obs: BASE_OBS, status: 'valid' },
+        },
+      },
+    ];
+
+    const DEFAULT_LIST = [
+      { productId: 'arroz-diana-500', qty: 1 },
+      { productId: 'huevos-kikes-12', qty: 1 },
+      { productId: 'leche-alqueria-900', qty: 1 },
+      { productId: 'aceite-premier-900', qty: 1 },
+      { productId: 'pechuga-pollo-500', qty: 1 },
+    ];
+
+    const DEFAULT_PREFS = {
+      selectedStores: ['A', 'B', 'C'],
+      maxVisits: 2,
+      firstTripCost: 0,
+      extraVisitCost: 1000,
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL + LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'cotizaiq_ht06_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+
+    let state = loadState() || {
+      route: 'comparador',
+      list: JSON.parse(JSON.stringify(DEFAULT_LIST)),
+      prefs: JSON.parse(JSON.stringify(DEFAULT_PREFS)),
+      uiMode: 'normal', // normal | missing-eggs | incomplete-store | pending-price | loading | error
+      searchQuery: '',
+      selectedHistoryId: null,
+      history: [],
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO (COP & FECHAS LOCALES)
+    // =========================================================================
+    const copFormatter = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0,
+    });
+
+    function formatCOP(value) {
+      return copFormatter.format(Math.round(value)).replace(/\s/g, '');
+    }
+
+    function formatLocalDateTime(date = new Date()) {
+      return new Intl.DateTimeFormat('es-CO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(date);
+    }
+
+    // =========================================================================
+    // SIMULACIÓN DE RESPUESTA DEL CONTRATO DE COMPARACIÓN (SOLO DEMO HT-06)
+    // =========================================================================
+    function getEffectiveCatalog(priceMultiplier = 1) {
+      return CATALOG.map((p) => {
+        const prices = {};
+        for (const sId of ['A', 'B', 'C']) {
+          const orig = p.prices[sId];
+          let status = orig.status;
+          let price = Math.round((orig.price * priceMultiplier) / 100) * 100;
+          let obs = orig.obs;
+
+          if (state.uiMode === 'missing-eggs' && p.id === 'huevos-kikes-12') {
+            status = 'missing';
+            price = null;
+          }
+          if (state.uiMode === 'incomplete-store' && p.id === 'aceite-premier-900' && sId === 'A') {
+            status = 'missing';
+            price = null;
+          }
+          if (state.uiMode === 'pending-price' && p.id === 'arroz-diana-500' && sId === 'C') {
+            status = 'pending';
+            obs = '10 dic, 08:15 a. m. (vencido)';
+          }
+          prices[sId] = { price, obs, status };
+        }
+        return { ...p, prices };
+      });
+    }
+
+    function evaluateComparison(catalogOverride = null) {
+      const catalog = catalogOverride || getEffectiveCatalog();
+      const selected = state.prefs.selectedStores;
+      const items = state.list
+        .map((entry) => {
+          const product = catalog.find((c) => c.id === entry.productId);
+          return product ? { ...product, qty: entry.qty } : null;
+        })
+        .filter(Boolean);
+
+      if (items.length === 0) {
+        return { empty: true, items: [], singles: [], pairs: [], allValid: [], winner: null, bestSingle: null, missingSummary: [] };
+      }
+
+      const calcTransport = (visits) =>
+        state.prefs.firstTripCost + state.prefs.extraVisitCost * Math.max(0, visits - 1);
+
+      const evaluateSet = (storeIds) => {
+        let subtotal = 0;
+        let missingItems = [];
+        let pendingItems = [];
+        const allocation = {};
+        storeIds.forEach((id) => (allocation[id] = []));
+
+        for (const item of items) {
+          const candidates = storeIds
+            .map((sId) => ({ sId, ...item.prices[sId] }))
+            .filter((c) => c.status === 'valid' && c.price !== null);
+
+          if (candidates.length === 0) {
+            const pend = storeIds
+              .map((sId) => ({ sId, ...item.prices[sId] }))
+              .filter((c) => c.status === 'pending');
+            if (pend.length > 0) {
+              pendingItems.push({ item, stores: pend.map((x) => x.sId) });
+            } else {
+              missingItems.push({ item, stores: storeIds });
+            }
+            continue;
+          }
+
+          candidates.sort((a, b) => a.price - b.price);
+          const best = candidates[0];
+          subtotal += best.price * item.qty;
+          allocation[best.sId].push({
+            productId: item.id,
+            name: item.name,
+            presentation: item.presentation,
+            qty: item.qty,
+            unitPrice: best.price,
+            lineTotal: best.price * item.qty,
+            obs: best.obs,
+          });
+        }
+
+        const usedStores = storeIds.filter((sId) => allocation[sId].length > 0);
+        const visits = usedStores.length || storeIds.length;
+        const complete = missingItems.length === 0 && pendingItems.length === 0;
+        const transport = complete ? calcTransport(visits) : 0;
+        const total = complete ? subtotal + transport : null;
+
+        return {
+          key: storeIds.join('+'),
+          label: storeIds.map((id) => `Tienda ${id}`).join(' + '),
+          storeIds,
+          usedStores,
+          visits,
+          complete,
+          hasPending: pendingItems.length > 0,
+          missingItems,
+          pendingItems,
+          subtotal,
+          transport,
+          total,
+          allocation,
+        };
+      };
+
+      const singles = selected.map((sId) => evaluateSet([sId]));
+      const pairs = [];
+      if (state.prefs.maxVisits >= 2 && selected.length >= 2) {
+        for (let i = 0; i < selected.length; i++) {
+          for (let j = i + 1; j < selected.length; j++) {
+            pairs.push(evaluateSet([selected[i], selected[j]]));
+          }
+        }
+      }
+
+      const validSingles = singles.filter((s) => s.complete).sort((a, b) => a.total - b.total);
+      const bestSingle = validSingles[0] || null;
+      const allCompleteSingles = singles.every((s) => s.complete);
+
+      const allValid = [...singles, ...pairs]
+        .filter((opt) => opt.complete)
+        .sort((a, b) => (a.total !== b.total ? a.total - b.total : a.visits - b.visits));
+
+      const winner = allValid[0] || null;
+
+      // Detectar empate exacto entre pareja más barata y mejor tienda individual
+      const bestPair = pairs.filter((p) => p.complete).sort((a, b) => a.total - b.total)[0] || null;
+      const isTie = Boolean(bestSingle && bestPair && bestSingle.total === bestPair.total);
+
+      // Productos faltantes en todas las tiendas seleccionadas
+      const missingSummary = items
+        .map((item) => {
+          const missingIn = selected.filter((sId) => item.prices[sId].status === 'missing');
+          const pendingIn = selected.filter((sId) => item.prices[sId].status === 'pending');
+          return { item, missingIn, pendingIn, missingAll: missingIn.length === selected.length };
+        })
+        .filter((x) => x.missingIn.length > 0 || x.pendingIn.length > 0);
+
+      // Mensaje explicable
+      let headline = '';
+      let diffAmount = 0;
+      if (winner && bestSingle) {
+        if (isTie) {
+          headline = 'Empate: preferir una visita.';
+          diffAmount = 0;
+        } else if (winner.visits > 1) {
+          diffAmount = bestSingle.total - winner.total;
+          headline = `Dividir la compra ahorra ${formatCOP(diffAmount)}.`;
+        } else if (bestPair) {
+          diffAmount = bestPair.total - winner.total;
+          headline = `Quedarte en ${winner.label} evita gastar ${formatCOP(diffAmount)} más.`;
+        } else {
+          headline = `${winner.label} ofrece el menor gasto total.`;
+        }
+      }
+
+      return {
+        empty: false,
+        items,
+        singles,
+        pairs,
+        allValid,
+        winner,
+        bestSingle,
+        bestPair,
+        isTie,
+        allCompleteSingles,
+        headline,
+        diffAmount,
+        missingSummary,
+      };
+    }
+
+    // Precargar 2 snapshots iniciales realistas si el historial está vacío
+    function ensureInitialHistory() {
+      if (state.history && state.history.length > 0) return;
+      const snap1 = buildSnapshot(evaluateComparison(), {
+        id: 'snap-init-1',
+        createdAt: '22 dic 2026, 10:45 a. m.',
+        version: 1,
+        parentId: null,
+        note: 'Comparación inicial · Visita adicional $1.000',
+      });
+      // Segundo snapshot con transporte $5.000
+      const savedExtra = state.prefs.extraVisitCost;
+      state.prefs.extraVisitCost = 5000;
+      const snap2 = buildSnapshot(evaluateComparison(), {
+        id: 'snap-init-2',
+        createdAt: '23 dic 2026, 06:15 p. m.',
+        version: 1,
+        parentId: null,
+        note: 'Prueba con transporte en hora pico ($5.000)',
+      });
+      state.prefs.extraVisitCost = savedExtra;
+      state.history = [snap2, snap1];
+      state.selectedHistoryId = snap2.id;
+      saveState();
+    }
+
+    function buildSnapshot(result, meta = {}) {
+      return {
+        id: meta.id || `snap-${Date.now()}`,
+        createdAt: meta.createdAt || formatLocalDateTime(new Date()),
+        version: meta.version || 1,
+        parentId: meta.parentId || null,
+        note: meta.note || '',
+        prefs: JSON.parse(JSON.stringify(state.prefs)),
+        items: JSON.parse(JSON.stringify(result.items)),
+        winner: result.winner ? JSON.parse(JSON.stringify(result.winner)) : null,
+        bestSingle: result.bestSingle ? JSON.parse(JSON.stringify(result.bestSingle)) : null,
+        headline: result.headline,
+        isTie: result.isTie,
+        allValid: JSON.parse(JSON.stringify(result.allValid)),
+      };
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y ACCIONES
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'lista', label: 'Mi lista', short: 'Lista', icon: 'shopping-basket', step: '01' },
+      { id: 'preferencias', label: 'Preferencias', short: 'Ajustes', icon: 'sliders-horizontal', step: '02' },
+      { id: 'comparador', label: 'Comparador', short: 'Comparar', icon: 'chart-no-axes-column-increasing', step: '03' },
+      { id: 'recorrido', label: 'Mi recorrido', short: 'Recorrido', icon: 'route', step: '04' },
+      { id: 'historial', label: 'Historial', short: 'Historial', icon: 'history', step: '05' },
+    ];
+
+    function navigate(route) {
+      state.route = route;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function toggleQaDrawer(force) {
+      const drawer = document.getElementById('qa-drawer');
+      const backdrop = document.getElementById('qa-backdrop');
+      const isOpen = !drawer.classList.contains('translate-x-full');
+      const shouldOpen = typeof force === 'boolean' ? force : !isOpen;
+      if (shouldOpen) {
+        drawer.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function applyScenario(type) {
+      toggleQaDrawer(false);
+      if (type === 'empty') {
+        state.list = [];
+        state.uiMode = 'normal';
+        state.route = 'lista';
+        saveState();
+        render();
+        showToast('Estado vacío activado en Mi lista');
+        return;
+      }
+      if (state.list.length === 0) {
+        state.list = JSON.parse(JSON.stringify(DEFAULT_LIST));
+      }
+      if (type === 'sc1') {
+        state.uiMode = 'normal';
+        state.prefs.selectedStores = ['A', 'B', 'C'];
+        state.prefs.maxVisits = 2;
+        state.prefs.firstTripCost = 0;
+        state.prefs.extraVisitCost = 1000;
+        state.route = 'comparador';
+        showToast('Escenario 1 aplicado: Visita adicional $1.000');
+      } else if (type === 'sc2') {
+        state.uiMode = 'normal';
+        state.prefs.selectedStores = ['A', 'B', 'C'];
+        state.prefs.maxVisits = 2;
+        state.prefs.firstTripCost = 0;
+        state.prefs.extraVisitCost = 1700;
+        state.route = 'recorrido';
+        showToast('Escenario 2 aplicado: Empate ($1.700)');
+      } else if (type === 'sc3') {
+        state.uiMode = 'normal';
+        state.prefs.selectedStores = ['A', 'B', 'C'];
+        state.prefs.maxVisits = 2;
+        state.prefs.firstTripCost = 0;
+        state.prefs.extraVisitCost = 5000;
+        state.route = 'recorrido';
+        showToast('Escenario 3 aplicado: Visita adicional $5.000');
+      } else if (type === 'missing-eggs') {
+        state.uiMode = 'missing-eggs';
+        state.route = 'comparador';
+        showToast('Simulación: Huevos faltantes en todas las tiendas');
+      } else if (type === 'incomplete-store') {
+        state.uiMode = 'incomplete-store';
+        state.route = 'comparador';
+        showToast('Simulación: Tienda A con canasta incompleta');
+      } else if (type === 'pending-price') {
+        state.uiMode = 'pending-price';
+        state.route = 'comparador';
+        showToast('Simulación: Precio pendiente de confirmación (HU-12)');
+      } else if (type === 'loading') {
+        state.uiMode = 'loading';
+        state.route = 'comparador';
+      } else if (type === 'error') {
+        state.uiMode = 'error';
+        state.route = 'comparador';
+      }
+      saveState();
+      render();
+    }
+
+    function resetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        route: 'comparador',
+        list: JSON.parse(JSON.stringify(DEFAULT_LIST)),
+        prefs: JSON.parse(JSON.stringify(DEFAULT_PREFS)),
+        uiMode: 'normal',
+        searchQuery: '',
+        selectedHistoryId: null,
+        history: [],
+      };
+      ensureInitialHistory();
+      toggleQaDrawer(false);
+      render();
+      showToast('Datos de demostración restaurados');
+    }
+
+    // Acciones de Mi Lista
+    function updateQty(productId, delta) {
+      const idx = state.list.findIndex((x) => x.productId === productId);
+      if (idx === -1) return;
+      state.list[idx].qty += delta;
+      if (state.list[idx].qty <= 0) state.list.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function removeItem(productId) {
+      state.list = state.list.filter((x) => x.productId !== productId);
+      saveState();
+      render();
+      showToast('Producto eliminado de tu lista');
+    }
+
+    function addItem(productId) {
+      const existing = state.list.find((x) => x.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.list.push({ productId, qty: 1 });
+      }
+      saveState();
+      render();
+      showToast('Producto agregado a tu lista');
+    }
+
+    function onSearchInput(val) {
+      state.searchQuery = val;
+      renderListaResultsOnly();
+    }
+
+    // Acciones de Preferencias
+    function toggleStore(storeId) {
+      const exists = state.prefs.selectedStores.includes(storeId);
+      if (exists) {
+        if (state.prefs.selectedStores.length === 1) {
+          showToast('Debes mantener al menos 1 sucursal seleccionada');
+          return;
+        }
+        state.prefs.selectedStores = state.prefs.selectedStores.filter((id) => id !== storeId);
+      } else {
+        state.prefs.selectedStores = [...state.prefs.selectedStores, storeId].sort();
+      }
+      if (state.prefs.selectedStores.length === 1) {
+        state.prefs.maxVisits = 1;
+      }
+      saveState();
+      render();
+    }
+
+    function setMaxVisits(n) {
+      if (n === 2 && state.prefs.selectedStores.length < 2) {
+        showToast('Selecciona al menos 2 sucursales para permitir 2 visitas');
+        return;
+      }
+      state.prefs.maxVisits = n;
+      saveState();
+      render();
+    }
+
+    function updateCost(field, rawValue) {
+      const cleaned = parseInt(String(rawValue).replace(/\D/g, ''), 10);
+      state.prefs[field] = Number.isNaN(cleaned) ? 0 : Math.max(0, cleaned);
+      saveState();
+      render();
+    }
+
+    function setQuickExtraCost(val) {
+      state.prefs.extraVisitCost = val;
+      state.prefs.firstTripCost = 0;
+      state.prefs.maxVisits = 2;
+      if (state.prefs.selectedStores.length < 2) state.prefs.selectedStores = ['A', 'B', 'C'];
+      state.uiMode = 'normal';
+      saveState();
+      render();
+    }
+
+    // Acciones de Historial
+    function saveCurrentComparison() {
+      const res = evaluateComparison();
+      if (!res.winner) {
+        showToast('No hay una combinación completa para guardar');
+        return;
+      }
+      const snap = buildSnapshot(res, {
+        note: `Guardada manualmente · Visita adicional ${formatCOP(state.prefs.extraVisitCost)}`,
+      });
+      state.history.unshift(snap);
+      state.selectedHistoryId = snap.id;
+      saveState();
+      showToast('Comparación guardada en tu historial');
+      render();
+    }
+
+    function selectHistory(id) {
+      state.selectedHistoryId = id;
+      saveState();
+      render();
+    }
+
+    function recalculateSnapshot(id) {
+      const orig = state.history.find((h) => h.id === id);
+      if (!orig) return;
+      // Genera nueva versión con precios actuales simulados (+2% variación realista en demo) sin tocar orig
+      const updatedCatalog = getEffectiveCatalog(1.02);
+      const savedPrefs = state.prefs;
+      state.prefs = JSON.parse(JSON.stringify(orig.prefs));
+      const newRes = evaluateComparison(updatedCatalog);
+      state.prefs = savedPrefs;
+
+      const nextVersion = (orig.version || 1) + 1;
+      const newSnap = buildSnapshot(newRes, {
+        version: nextVersion,
+        parentId: orig.id,
+        note: `Recalculada desde v${orig.version || 1} (${orig.createdAt})`,
+      });
+      state.history.unshift(newSnap);
+      state.selectedHistoryId = newSnap.id;
+      saveState();
+      render();
+      showToast(`Nueva versión v${nextVersion} creada sin modificar la anterior`);
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE NAVEGACIÓN
+    // =========================================================================
+    function renderNav() {
+      const desktop = document.getElementById('desktop-nav-items');
+      const mobile = document.getElementById('mobile-nav-items');
+      const itemCount = state.list.reduce((s, x) => s + x.qty, 0);
+
+      desktop.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.route === item.id;
+        return `
+          <button
+            onclick="navigate('${item.id}')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              active
+                ? 'bg-forest text-white shadow-soft'
+                : 'text-ink-secondary hover:bg-canvas hover:text-forest'
+            }"
+            aria-current="${active ? 'page' : 'false'}"
+          >
+            <span class="flex items-center gap-3">
+              <i data-lucide="${item.icon}" class="w-[18px] h-[18px] ${active ? 'text-limeiq' : 'text-ink-muted'}"></i>
+              <span>${item.label}</span>
+            </span>
+            ${
+              item.id === 'lista'
+                ? `<span class="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    active ? 'bg-limeiq text-forest' : 'bg-brand-subtle text-forest'
+                  }">${itemCount}</span>`
+                : item.id === 'historial'
+                ? `<span class="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    active ? 'bg-white/15 text-white' : 'bg-canvas text-ink-secondary'
+                  }">${state.history.length}</span>`
+                : `<span class="text-[10px] font-mono ${active ? 'text-white/60' : 'text-ink-muted'}">${item.step}</span>`
+            }
+          </button>
+        `;
+      }).join('');
+
+      mobile.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.route === item.id;
+        return `
+          <button
+            onclick="navigate('${item.id}')"
+            class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${
+              active ? 'bg-brand-subtle text-forest font-bold' : 'text-ink-secondary font-medium'
+            }"
+            aria-current="${active ? 'page' : 'false'}"
+          >
+            <i data-lucide="${item.icon}" class="w-5 h-5 ${active ? 'text-brand' : 'text-ink-muted'}"></i>
+            <span class="text-[10px] mt-0.5 truncate">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const pill = document.getElementById('top-context-pill');
+      if (pill) {
+        pill.innerHTML = `<i data-lucide="wallet" class="w-3.5 h-3.5 text-brand"></i> Visita adicional: <strong class="tabular-nums">${formatCOP(state.prefs.extraVisitCost)}</strong>`;
+      }
+    }
+
+    // =========================================================================
+    // VISTAS: 1. MI LISTA
+    // =========================================================================
+    function renderLista() {
+      const totalUnits = state.list.reduce((s, x) => s + x.qty, 0);
+      const isEmpty = state.list.length === 0;
+
+      return `
+        <section class="view-enter space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1.5">
+                <i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i> Paso 1 de 4
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-forest">Mi lista de mercado</h1>
+              <p class="text-sm text-ink-secondary mt-1">Busca por nombre o código EAN y elige la presentación exacta para comparar referencias idénticas.</p>
+            </div>
+            ${
+              !isEmpty
+                ? `<button onclick="navigate('preferencias')" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-forest hover:bg-forest-800 text-white font-semibold text-sm px-5 py-3 shadow-soft transition shrink-0">
+                    Guardar lista y continuar
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-limeiq"></i>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <!-- Buscador protagonista -->
+          <div class="bg-white rounded-3xl border border-line p-4 sm:p-5 shadow-soft">
+            <label for="product-search" class="sr-only">Buscar producto por nombre o código EAN</label>
+            <div class="relative">
+              <i data-lucide="search" class="w-5 h-5 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="product-search"
+                type="text"
+                value="${state.searchQuery.replace(/"/g, '&quot;')}"
+                oninput="onSearchInput(this.value)"
+                placeholder="Buscar por nombre (ej. Arroz Diana, Huevos) o código EAN (ej. 7702001...)"
+                class="w-full rounded-2xl bg-canvas border border-line pl-12 pr-28 py-3.5 text-sm text-ink placeholder:text-ink-muted focus:bg-white focus:border-brand transition"
+              />
+              <span class="hidden sm:inline-flex items-center gap-1.5 absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-secondary bg-white border border-line px-2.5 py-1 rounded-lg">
+                <i data-lucide="scan-barcode" class="w-3.5 h-3.5 text-brand"></i> Texto / EAN
+              </span>
+            </div>
+            <div id="lista-search-results" class="mt-4"></div>
+          </div>
+
+          ${
+            isEmpty
+              ? `
+              <div class="bg-white rounded-3xl border border-line p-8 sm:p-12 text-center shadow-soft">
+                <div class="w-24 h-24 mx-auto mb-5 rounded-3xl bg-brand-subtle flex items-center justify-center">
+                  <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="10" y="26" width="44" height="26" rx="8" fill="#102F28" fill-opacity="0.08" stroke="#102F28" stroke-width="2.5"/>
+                    <path d="M20 26L27 14M44 26L37 14" stroke="#087F5B" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="39" r="7" fill="#C8F36A"/>
+                    <path d="M29 39L31.2 41.2L35.5 36.8" stroke="#102F28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <h2 class="text-xl font-extrabold text-forest">Todo gran ahorro comienza con una lista.</h2>
+                <p class="text-sm text-ink-secondary max-w-md mx-auto mt-2">
+                  Agrega los productos que necesitas con su presentación exacta y descubre dónde te conviene comprarlos incluyendo el transporte.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button onclick="document.getElementById('product-search').focus()" class="inline-flex items-center gap-2 rounded-2xl bg-forest text-white text-sm font-semibold px-5 py-3 hover:bg-forest-800 transition">
+                    <i data-lucide="search" class="w-4 h-4 text-limeiq"></i>
+                    Buscar productos
+                  </button>
+                  <button onclick="applyScenario('sc1')" class="inline-flex items-center gap-2 rounded-2xl bg-brand-subtle text-forest text-sm font-semibold px-5 py-3 hover:bg-brand-soft transition">
+                    Cargar canasta demo (5 productos)
+                  </button>
+                </div>
+              </div>
+              `
+              : `
+              <div class="bg-white rounded-3xl border border-line shadow-soft overflow-hidden">
+                <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <h2 class="text-base font-bold text-forest">Tu canasta actual</h2>
+                    <span class="tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-subtle text-forest">${state.list.length} referencias · ${totalUnits} uds</span>
+                  </div>
+                  <button onclick="applyScenario('empty')" class="text-xs font-semibold text-ink-secondary hover:text-red-700 transition">Vaciar lista</button>
+                </div>
+                <div class="divide-y divide-line">
+                  ${state.list
+                    .map((entry) => {
+                      const p = CATALOG.find((c) => c.id === entry.productId);
+                      if (!p) return '';
+                      return `
+                        <div class="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-canvas/50 transition">
+                          <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-brand-subtle text-brand flex items-center justify-center shrink-0">
+                              <i data-lucide="package-open" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-sm font-bold text-forest truncate">${p.name}</p>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-canvas border border-line text-ink-secondary">${p.presentation}</span>
+                              </div>
+                              <p class="text-xs text-ink-secondary mt-0.5">${p.brand} · EAN <span class="font-mono text-[11px]">${p.ean}</span></p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                            <div class="inline-flex items-center rounded-xl border border-line bg-canvas p-0.5">
+                              <button onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-lg hover:bg-white flex items-center justify-center text-forest" aria-label="Disminuir cantidad de ${p.name}">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                              </button>
+                              <span class="tabular-nums w-8 text-center text-sm font-bold text-forest">${entry.qty}</span>
+                              <button onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-lg hover:bg-white flex items-center justify-center text-forest" aria-label="Aumentar cantidad de ${p.name}">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                            <button onclick="removeItem('${p.id}')" class="w-9 h-9 rounded-xl hover:bg-red-50 text-ink-muted hover:text-red-700 flex items-center justify-center transition" aria-label="Eliminar ${p.name}">
+                              <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+              `
+          }
+        </section>
+      `;
+    }
+
+    function renderListaResultsOnly() {
+      const container = document.getElementById('lista-search-results');
+      if (!container) return;
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = CATALOG.filter(
+        (p) =>
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.ean.includes(q) ||
+          p.category.toLowerCase().includes(q)
+      ).slice(0, q ? 6 : 3);
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-ink-secondary">${q ? `Resultados para "${state.searchQuery}"` : 'Catálogo piloto sugerido (referencias exactas)'}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          ${filtered
+            .map((p) => {
+              const inList = state.list.find((x) => x.productId === p.id);
+              return `
+                <div class="rounded-2xl border border-line bg-canvas/60 p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-forest truncate">${p.name}</p>
+                    <p class="text-[11px] text-ink-secondary truncate">${p.presentation} · ${p.category}</p>
+                  </div>
+                  <button onclick="addItem('${p.id}')" class="shrink-0 inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                    inList
+                      ? 'bg-brand-subtle text-brand hover:bg-brand-soft'
+                      : 'bg-forest text-white hover:bg-forest-800'
+                  }">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    ${inList ? `(${inList.qty})` : 'Agregar'}
+                  </button>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VISTAS: 2. PREFERENCIAS
+    // =========================================================================
+    function renderPreferencias() {
+      return `
+        <section class="view-enter space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1.5">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Paso 2 de 4
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-forest">Preferencias y transporte</h1>
+              <p class="text-sm text-ink-secondary mt-1">El precio más bajo no siempre significa el menor gasto. También tendremos en cuenta cuánto te cuesta desplazarte.</p>
+            </div>
+            <button onclick="navigate('lista')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-forest self-start sm:self-auto">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver a editar lista
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Sucursales -->
+              <div class="bg-white rounded-3xl border border-line p-5 sm:p-6 shadow-soft">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="text-base font-bold text-forest">Sucursales cercanas (máx. 3)</h2>
+                    <p class="text-xs text-ink-secondary mt-0.5">Elige las tiendas en las que estás dispuesto a comprar.</p>
+                  </div>
+                  <span class="tabular-nums text-xs font-bold px-2.5 py-1 rounded-full bg-brand-subtle text-forest">${state.prefs.selectedStores.length} / 3 activas</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${STORES.map((s) => {
+                    const checked = state.prefs.selectedStores.includes(s.id);
+                    return `
+                      <button
+                        type="button"
+                        onclick="toggleStore('${s.id}')"
+                        aria-pressed="${checked}"
+                        class="text-left p-4 rounded-2xl border-2 transition ${
+                          checked
+                            ? 'border-brand bg-brand-subtle/60 shadow-soft'
+                            : 'border-line bg-white hover:border-ink-muted/50'
+                        }"
+                      >
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="w-9 h-9 rounded-xl flex items-center justify-center ${
+                            checked ? 'bg-forest text-limeiq' : 'bg-canvas text-ink-muted'
+                          }">
+                            <i data-lucide="store" class="w-4 h-4"></i>
+                          </span>
+                          <span class="w-5 h-5 rounded-full flex items-center justify-center ${
+                            checked ? 'bg-brand text-white' : 'border border-line bg-white'
+                          }">
+                            ${checked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                          </span>
+                        </div>
+                        <p class="text-sm font-bold text-forest">${s.name}</p>
+                        <p class="text-[11px] text-ink-secondary mt-0.5">${s.sector}</p>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Máximo de visitas -->
+              <div class="bg-white rounded-3xl border border-line p-5 sm:p-6 shadow-soft">
+                <h2 class="text-base font-bold text-forest mb-1">Máximo de visitas por compra</h2>
+                <p class="text-xs text-ink-secondary mb-4">Define si prefieres resolver todo en un solo supermercado o permitir dividir entre dos.</p>
+                <div class="grid grid-cols-2 gap-3">
+                  ${[
+                    { n: 1, title: '1 sola visita', desc: 'Todo en un único supermercado' },
+                    { n: 2, title: 'Hasta 2 visitas', desc: 'Permite dividir si realmente ahorras' },
+                  ]
+                    .map((opt) => {
+                      const active = state.prefs.maxVisits === opt.n;
+                      return `
+                        <button
+                          type="button"
+                          onclick="setMaxVisits(${opt.n})"
+                          aria-pressed="${active}"
+                          class="text-left p-4 rounded-2xl border-2 transition ${
+                            active ? 'border-forest bg-forest text-white' : 'border-line bg-canvas/50 text-forest hover:border-brand'
+                          }"
+                        >
+                          <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold">${opt.title}</span>
+                            ${active ? '<i data-lucide="badge-check" class="w-4 h-4 text-limeiq"></i>' : ''}
+                          </div>
+                          <p class="text-xs mt-1 ${active ? 'text-white/75' : 'text-ink-secondary'}">${opt.desc}</p>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Costos de desplazamiento -->
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-3xl border border-line p-5 sm:p-6 shadow-soft space-y-5">
+                <div>
+                  <h2 class="text-base font-bold text-forest">Costos de desplazamiento (COP)</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Se suman una vez por visita efectiva, nunca por producto repetido.</p>
+                </div>
+
+                <div>
+                  <label for="first-trip-input" class="block text-xs font-bold text-forest mb-1.5">Costo de la primera salida</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-secondary">$</span>
+                    <input
+                      id="first-trip-input"
+                      type="text"
+                      inputmode="numeric"
+                      value="${state.prefs.firstTripCost.toLocaleString('es-CO')}"
+                      onchange="updateCost('firstTripCost', this.value)"
+                      class="tabular-nums w-full rounded-2xl border border-line bg-canvas pl-8 pr-14 py-3 text-base font-bold text-forest focus:bg-white focus:border-brand"
+                    />
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-muted">COP</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="extra-visit-input" class="block text-xs font-bold text-forest mb-1.5">Costo de una visita adicional</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-secondary">$</span>
+                    <input
+                      id="extra-visit-input"
+                      type="text"
+                      inputmode="numeric"
+                      value="${state.prefs.extraVisitCost.toLocaleString('es-CO')}"
+                      onchange="updateCost('extraVisitCost', this.value)"
+                      class="tabular-nums w-full rounded-2xl border border-line bg-canvas pl-8 pr-14 py-3 text-base font-bold text-forest focus:bg-white focus:border-brand"
+                    />
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-muted">COP</span>
+                  </div>
+                  <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-ink-muted mr-1">Escenarios rápidos:</span>
+                    ${[1000, 1700, 5000]
+                      .map(
+                        (v) => `
+                        <button type="button" onclick="setQuickExtraCost(${v})" class="tabular-nums text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${
+                          state.prefs.extraVisitCost === v
+                            ? 'bg-forest text-limeiq border-forest'
+                            : 'bg-canvas text-forest border-line hover:border-brand'
+                        }">${formatCOP(v)}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-brand-subtle/70 border border-brand-soft p-3.5 text-xs text-forest flex gap-2.5">
+                  <i data-lucide="info" class="w-4 h-4 text-brand shrink-0 mt-0.5"></i>
+                  <p>Fórmula: <strong>Primera salida + (Visita adicional × visitas extra)</strong>. Con 2 visitas hoy pagarías <strong class="tabular-nums">${formatCOP(state.prefs.firstTripCost + state.prefs.extraVisitCost)}</strong> en transporte.</p>
+                </div>
+
+                <button onclick="navigate('comparador')" class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-forest hover:bg-forest-800 text-white font-bold text-sm py-3.5 px-5 shadow-card transition">
+                  Comparar precios ahora
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-limeiq"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VISTAS: 3. COMPARADOR DE PRECIOS (PANTALLA CLAVE)
+    // =========================================================================
+    function renderComparador() {
+      if (state.uiMode === 'loading') {
+        return `
+          <section class="view-enter space-y-6" aria-busy="true" aria-live="polite">
+            <div class="bg-white rounded-3xl border border-line p-6 shadow-soft flex items-center gap-4">
+              <div class="w-11 h-11 rounded-2xl bg-brand-subtle flex items-center justify-center shrink-0">
+                <i data-lucide="loader-2" class="w-5 h-5 text-brand animate-spin"></i>
+              </div>
+              <div>
+                <h1 class="text-lg font-extrabold text-forest">Estamos encontrando las mejores opciones para tu mercado.</h1>
+                <p class="text-xs text-ink-secondary">Evaluando referencias idénticas, vigencia de precios y costo de transporte...</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="h-28 rounded-3xl shimmer"></div>
+              <div class="h-28 rounded-3xl shimmer"></div>
+              <div class="h-28 rounded-3xl shimmer"></div>
+            </div>
+            <div class="h-80 rounded-3xl shimmer"></div>
+          </section>
+        `;
+      }
+
+      if (state.uiMode === 'error') {
+        return `
+          <section class="view-enter bg-white rounded-3xl border border-red-200 p-8 sm:p-12 text-center shadow-soft max-w-2xl mx-auto">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-50 text-red-700 flex items-center justify-center">
+              <i data-lucide="circle-alert" class="w-8 h-8"></i>
+            </div>
+            <h1 class="text-xl font-extrabold text-forest">No pudimos consultar las ofertas en este momento</h1>
+            <p class="text-sm text-ink-secondary mt-2 max-w-md mx-auto">
+              Ocurrió un error temporal al obtener la comparación. Tu lista (${state.list.length} productos) y tus preferencias de transporte siguen intactas.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button onclick="applyScenario('sc1')" class="inline-flex items-center gap-2 rounded-2xl bg-forest text-white text-sm font-bold px-5 py-3 hover:bg-forest-800 transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-limeiq"></i> Reintentar comparación
+              </button>
+              <button onclick="navigate('lista')" class="inline-flex items-center gap-2 rounded-2xl border border-line bg-white text-forest text-sm font-semibold px-5 py-3 hover:bg-canvas transition">
+                Revisar mi lista
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const res = evaluateComparison();
+      if (res.empty) {
+        return `
+          <section class="view-enter bg-white rounded-3xl border border-line p-10 text-center shadow-soft">
+            <h1 class="text-xl font-extrabold text-forest">Aún no tienes productos para comparar</h1>
+            <p class="text-sm text-ink-secondary mt-2">Agrega al menos un producto a tu lista para ver los precios por sucursal.</p>
+            <button onclick="navigate('lista')" class="mt-5 inline-flex items-center gap-2 rounded-2xl bg-forest text-white text-sm font-bold px-5 py-3">
+              Ir a Mi lista
+            </button>
+          </section>
+        `;
+      }
+
+      const selectedStores = STORES.filter((s) => state.prefs.selectedStores.includes(s.id));
+      const allOptions = [...res.singles, ...res.pairs];
+      const maxTotal = Math.max(...res.allValid.map((o) => o.total), 1);
+
+      // Banner cuando NO hay combinación completa (ej. faltan huevos en todas)
+      const noWinnerBanner = !res.winner
+        ? `
+          <div class="rounded-3xl bg-red-50 border border-red-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" role="alert">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                <i data-lucide="circle-alert" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-red-800 bg-red-100 px-2.5 py-0.5 rounded-full mb-1">Sin ganador declarado</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-red-950">No encontramos una combinación completa.</h2>
+                <p class="text-xs sm:text-sm text-red-900/85 mt-1">
+                  ${res.missingSummary
+                    .map((m) => `<strong>${m.item.name}</strong> (${m.missingAll ? 'faltante en todas las sucursales seleccionadas' : 'sin oferta confirmada'})`)
+                    .join(', ')}. Conservamos tu lista y preferencias intactas.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="navigate('lista')" class="rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-4 py-2.5 transition">Editar lista</button>
+              <button onclick="navigate('preferencias')" class="rounded-xl bg-white border border-red-200 text-red-900 text-xs font-bold px-4 py-2.5 hover:bg-red-100/50 transition">Ajustar preferencias</button>
+            </div>
+          </div>
+        `
+        : '';
+
+      return `
+        <section class="view-enter space-y-6">
+          <!-- Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1.5">
+                <i data-lucide="chart-no-axes-column-increasing" class="w-3.5 h-3.5"></i> Paso 3 de 4 · Comparador inteligente
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-forest">Comparador de precios</h1>
+              <p class="text-sm text-ink-secondary mt-1">Compara referencias idénticas, fechas de observación y distingue el menor precio unitario del menor gasto total.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="navigate('preferencias')" class="inline-flex items-center gap-1.5 rounded-xl bg-white border border-line px-3.5 py-2 text-xs font-bold text-forest hover:bg-brand-subtle transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-brand"></i>
+                Visita adicional: <span class="tabular-nums">${formatCOP(state.prefs.extraVisitCost)}</span>
+              </button>
+              ${
+                res.winner
+                  ? `<button onclick="navigate('recorrido')" class="inline-flex items-center gap-2 rounded-xl bg-forest hover:bg-forest-800 text-white px-4 py-2 text-xs font-bold shadow-soft transition">
+                      Ver mi recorrido
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-limeiq"></i>
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          ${noWinnerBanner}
+
+          <!-- KPI Strip (inspirado en dashboard limpio) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="rounded-3xl bg-forest text-white p-5 shadow-card relative overflow-hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-limeiq">Menor gasto total</span>
+                <i data-lucide="badge-check" class="w-4 h-4 text-limeiq"></i>
+              </div>
+              <p class="tabular-nums text-2xl font-extrabold">${res.winner ? formatCOP(res.winner.total) : 'Sin ganador'}</p>
+              <p class="text-xs text-white/80 mt-1">${res.winner ? `${res.winner.label} · ${res.winner.visits} ${res.winner.visits === 1 ? 'visita' : 'visitas'}` : 'Faltan productos o confirmación'}</p>
+            </div>
+
+            <div class="rounded-3xl bg-white border border-line p-5 shadow-soft">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Mejor tienda individual</span>
+                <i data-lucide="store" class="w-4 h-4 text-brand"></i>
+              </div>
+              <p class="tabular-nums text-2xl font-extrabold text-forest">${res.bestSingle ? formatCOP(res.bestSingle.total) : 'Incompleta'}</p>
+              <p class="text-xs text-ink-secondary mt-1">${res.bestSingle ? `${res.bestSingle.label} (1 visita)` : 'Ninguna tienda cubre toda la lista'}</p>
+            </div>
+
+            <div class="rounded-3xl bg-white border border-line p-5 shadow-soft">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Diferencia económica</span>
+                <i data-lucide="trending-down" class="w-4 h-4 text-brand"></i>
+              </div>
+              <p class="tabular-nums text-2xl font-extrabold text-brand">
+                ${
+                  res.winner && res.bestSingle
+                    ? res.isTie
+                      ? '$0'
+                      : formatCOP(res.diffAmount)
+                    : '—'
+                }
+              </p>
+              <p class="text-xs text-ink-secondary mt-1">
+                ${
+                  !res.allCompleteSingles
+                    ? 'Sin % de ahorro (falta tienda completa)'
+                    : res.winner
+                    ? res.headline
+                    : 'No calculable'
+                }
+              </p>
+            </div>
+
+            <div class="rounded-3xl bg-white border border-line p-5 shadow-soft">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Canasta evaluada</span>
+                <i data-lucide="shopping-basket" class="w-4 h-4 text-brand"></i>
+              </div>
+              <p class="tabular-nums text-2xl font-extrabold text-forest">${res.items.length} <span class="text-sm font-semibold text-ink-secondary">productos</span></p>
+              <p class="text-xs text-ink-secondary mt-1">Obs: ${BASE_OBS}</p>
+            </div>
+          </div>
+
+          <!-- Leyenda explícita (accesibilidad: nunca depender solo del color) -->
+          <div class="flex flex-wrap items-center gap-3 text-xs text-ink-secondary bg-white border border-line rounded-2xl px-4 py-2.5">
+            <span class="font-bold text-forest">Leyenda:</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-subtle text-forest font-semibold">
+              <i data-lucide="trending-down" class="w-3.5 h-3.5 text-brand"></i> Menor precio unitario
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-forest text-limeiq font-semibold">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Menor gasto total
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200 font-semibold">
+              <i data-lucide="circle-alert" class="w-3.5 h-3.5"></i> Faltante
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-semibold">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Precio pendiente de confirmación
+            </span>
+          </div>
+
+          <!-- TABLA ESCRITORIO -->
+          <div class="hidden md:block bg-white rounded-3xl border border-line shadow-soft overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line bg-canvas/70">
+                    <th class="py-4 px-5 text-xs font-bold uppercase tracking-wider text-ink-secondary">Producto y presentación</th>
+                    <th class="py-4 px-3 text-xs font-bold uppercase tracking-wider text-ink-secondary text-center">Cant.</th>
+                    ${selectedStores
+                      .map((s) => {
+                        const single = res.singles.find((x) => x.key === s.id);
+                        return `
+                          <th class="py-4 px-5 text-xs font-bold uppercase tracking-wider text-forest">
+                            <div class="flex items-center justify-between gap-2">
+                              <span>${s.name}</span>
+                              ${
+                                single && !single.complete
+                                  ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200">Incompleta</span>'
+                                  : ''
+                              }
+                            </div>
+                            <span class="block text-[11px] font-normal normal-case text-ink-muted mt-0.5">${s.sector}</span>
+                          </th>
+                        `;
+                      })
+                      .join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  ${res.items
+                    .map((item) => {
+                      const validPrices = selectedStores
+                        .map((s) => item.prices[s.id])
+                        .filter((p) => p.status === 'valid' && p.price !== null)
+                        .map((p) => p.price);
+                      const minUnit = validPrices.length ? Math.min(...validPrices) : null;
+
+                      return `
+                        <tr class="hover:bg-canvas/40 transition">
+                          <td class="py-4 px-5">
+                            <p class="text-sm font-bold text-forest">${item.name}</p>
+                            <p class="text-xs text-ink-secondary">${item.brand} · ${item.presentation}</p>
+                          </td>
+                          <td class="py-4 px-3 text-center">
+                            <span class="tabular-nums inline-flex items-center justify-center w-7 h-7 rounded-lg bg-canvas border border-line text-xs font-bold text-forest">${item.qty}</span>
+                          </td>
+                          ${selectedStores
+                            .map((s) => {
+                              const cell = item.prices[s.id];
+                              if (cell.status === 'missing') {
+                                return `
+                                  <td class="py-4 px-5 bg-red-50/35">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-800">
+                                      <i data-lucide="circle-alert" class="w-3.5 h-3.5"></i> Faltante
+                                    </span>
+                                    <span class="block text-[11px] text-red-700/80 mt-1">Sin oferta válida</span>
+                                  </td>
+                                `;
+                              }
+                              if (cell.status === 'pending') {
+                                return `
+                                  <td class="py-4 px-5 bg-amber-50/40">
+                                    <div class="tabular-nums text-sm font-bold text-amber-950 line-through opacity-75">${formatCOP(cell.price)}</div>
+                                    <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold">
+                                      <i data-lucide="clock" class="w-3 h-3"></i> Pendiente de confirmación
+                                    </span>
+                                    <span class="block text-[11px] text-amber-800 mt-0.5">Obs: ${cell.obs}</span>
+                                  </td>
+                                `;
+                              }
+                              const isCheapest = minUnit !== null && cell.price === minUnit;
+                              return `
+                                <td class="py-4 px-5 ${isCheapest ? 'bg-brand-subtle/45' : ''}">
+                                  <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="tabular-nums text-base font-extrabold text-forest">${formatCOP(cell.price)}</span>
+                                    ${
+                                      isCheapest
+                                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
+                                            <i data-lucide="trending-down" class="w-3 h-3"></i> Menor unitario
+                                          </span>`
+                                        : ''
+                                    }
+                                  </div>
+                                  <span class="block text-[11px] text-ink-secondary mt-1">Obs: ${cell.obs}</span>
+                                </td>
+                              `;
+                            })
+                            .join('')}
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARDS MÓVIL (SIN TABLA ANCHA) -->
+          <div class="md:hidden space-y-3">
+            ${res.items
+              .map((item) => {
+                const validPrices = selectedStores
+                  .map((s) => item.prices[s.id])
+                  .filter((p) => p.status === 'valid' && p.price !== null)
+                  .map((p) => p.price);
+                const minUnit = validPrices.length ? Math.min(...validPrices) : null;
+                return `
+                  <article class="bg-white rounded-3xl border border-line p-4 shadow-soft space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="text-sm font-extrabold text-forest">${item.name}</h3>
+                        <p class="text-xs text-ink-secondary">${item.brand} · ${item.presentation}</p>
+                      </div>
+                      <span class="tabular-nums text-xs font-bold px-2.5 py-1 rounded-lg bg-canvas border border-line text-forest">×${item.qty}</span>
+                    </div>
+                    <div class="space-y-2">
+                      ${selectedStores
+                        .map((s) => {
+                          const cell = item.prices[s.id];
+                          if (cell.status === 'missing') {
+                            return `
+                              <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50 border border-red-200">
+                                <span class="text-xs font-bold text-red-900">${s.name}</span>
+                                <span class="inline-flex items-center gap-1 text-xs font-bold text-red-800">
+                                  <i data-lucide="circle-alert" class="w-3.5 h-3.5"></i> Faltante
+                                </span>
+                              </div>
+                            `;
+                          }
+                          if (cell.status === 'pending') {
+                            return `
+                              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                                <div class="flex items-center justify-between">
+                                  <span class="text-xs font-bold text-amber-950">${s.name}</span>
+                                  <span class="tabular-nums text-xs font-bold line-through text-amber-800">${formatCOP(cell.price)}</span>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 mt-1">
+                                  <i data-lucide="clock" class="w-3 h-3"></i> Precio pendiente de confirmación
+                                </span>
+                              </div>
+                            `;
+                          }
+                          const isCheapest = minUnit !== null && cell.price === minUnit;
+                          return `
+                            <div class="flex items-center justify-between p-2.5 rounded-xl border ${
+                              isCheapest ? 'bg-brand-subtle/60 border-brand/40' : 'bg-canvas/60 border-line'
+                            }">
+                              <div>
+                                <div class="flex items-center gap-1.5">
+                                  <span class="text-xs font-bold text-forest">${s.name}</span>
+                                  ${isCheapest ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand text-white">Menor unitario</span>' : ''}
+                                </div>
+                                <span class="block text-[10px] text-ink-secondary">Obs: ${cell.obs}</span>
+                              </div>
+                              <span class="tabular-nums text-sm font-extrabold text-forest">${formatCOP(cell.price)}</span>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <!-- RESUMEN ECONÓMICO + BARRAS COMPARATIVAS -->
+          <div class="bg-white rounded-3xl border border-line p-5 sm:p-6 shadow-soft space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-forest">Resumen económico por alternativa</h2>
+                <p class="text-xs text-ink-secondary">Incluye subtotal de productos + costo de transporte por visita efectiva.</p>
+              </div>
+              <span class="text-xs font-semibold text-ink-secondary">Ordenado por menor gasto total y menos visitas</span>
+            </div>
+
+            <div class="space-y-3">
+              ${allOptions
+                .sort((a, b) => {
+                  if (a.complete && !b.complete) return -1;
+                  if (!a.complete && b.complete) return 1;
+                  if (!a.complete && !b.complete) return 0;
+                  return a.total !== b.total ? a.total - b.total : a.visits - b.visits;
+                })
+                .map((opt) => {
+                  const isWinner = res.winner && res.winner.key === opt.key;
+                  const pctWidth = opt.complete ? Math.max(18, Math.round((opt.total / maxTotal) * 100)) : 0;
+                  return `
+                    <div class="rounded-2xl p-4 border transition ${
+                      isWinner
+                        ? 'bg-forest text-white border-forest shadow-card'
+                        : opt.complete
+                        ? 'bg-canvas/60 border-line text-forest'
+                        : 'bg-red-50/40 border-red-200/80 text-forest'
+                    }">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-sm font-extrabold">${opt.label}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                            isWinner ? 'bg-limeiq text-forest' : 'bg-white border border-line text-ink-secondary'
+                          }">${opt.visits} ${opt.visits === 1 ? 'visita' : 'visitas'}</span>
+                          ${
+                            isWinner
+                              ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-limeiq"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Menor gasto total</span>'
+                              : ''
+                          }
+                          ${
+                            !opt.complete
+                              ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                                  opt.hasPending ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800'
+                                }">${opt.hasPending ? 'Pendiente de confirmación' : 'Canasta incompleta'}</span>`
+                              : ''
+                          }
+                        </div>
+                        <div class="tabular-nums text-right">
+                          ${
+                            opt.complete
+                              ? `<span class="text-lg font-extrabold">${formatCOP(opt.total)}</span>`
+                              : `<span class="text-xs font-bold text-red-800">No aplica total</span>`
+                          }
+                        </div>
+                      </div>
+
+                      ${
+                        opt.complete
+                          ? `
+                            <div class="w-full h-2.5 rounded-full ${isWinner ? 'bg-white/15' : 'bg-line'} overflow-hidden mb-2">
+                              <div class="h-full rounded-full ${isWinner ? 'bg-limeiq' : 'bg-brand'}" style="width: ${pctWidth}%"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs ${isWinner ? 'text-white/80' : 'text-ink-secondary'}">
+                              <span class="tabular-nums">Productos: <strong>${formatCOP(opt.subtotal)}</strong> + Transporte: <strong>${formatCOP(opt.transport)}</strong></span>
+                              ${
+                                res.bestSingle && opt.key !== res.bestSingle.key
+                                  ? `<span class="tabular-nums font-semibold">${
+                                      opt.total < res.bestSingle.total
+                                        ? `Ahorra ${formatCOP(res.bestSingle.total - opt.total)} vs ${res.bestSingle.label}`
+                                        : opt.total === res.bestSingle.total
+                                        ? `Empate con ${res.bestSingle.label}`
+                                        : `+${formatCOP(opt.total - res.bestSingle.total)} sobre ${res.bestSingle.label}`
+                                    }</span>`
+                                  : res.bestSingle && opt.key === res.bestSingle.key
+                                  ? '<span>Referencia individual más baja</span>'
+                                  : ''
+                              }
+                            </div>
+                          `
+                          : `
+                            <p class="text-xs ${opt.hasPending ? 'text-amber-900' : 'text-red-800'}">
+                              ${
+                                opt.hasPending
+                                  ? `Requiere confirmar precio de: ${opt.pendingItems.map((x) => x.item.name).join(', ')}.`
+                                  : `Faltan: ${opt.missingItems.map((x) => x.item.name).join(', ')}.`
+                              }
+                            </p>
+                          `
+                      }
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VISTAS: 4. MI RECORRIDO (PANTALLA CLAVE)
+    // =========================================================================
+    function renderRecorrido() {
+      const res = evaluateComparison();
+      if (res.empty || !res.winner) {
+        return `
+          <section class="view-enter bg-white rounded-3xl border border-line p-8 sm:p-12 text-center shadow-soft max-w-2xl mx-auto">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-50 text-red-700 flex items-center justify-center">
+              <i data-lucide="route" class="w-8 h-8"></i>
+            </div>
+            <h1 class="text-xl font-extrabold text-forest">No hay un recorrido confirmado disponible</h1>
+            <p class="text-sm text-ink-secondary mt-2">
+              Algún producto de tu lista no tiene oferta válida confirmada en las sucursales elegidas. Conservamos tu lista para que puedas ajustarla.
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <button onclick="navigate('comparador')" class="rounded-2xl bg-forest text-white text-sm font-bold px-5 py-3">Volver al comparador</button>
+              <button onclick="navigate('lista')" class="rounded-2xl border border-line bg-white text-forest text-sm font-bold px-5 py-3">Editar lista</button>
+            </div>
+          </section>
+        `;
+      }
+
+      const w = res.winner;
+      const activeStores = w.usedStores.length ? w.usedStores : w.storeIds;
+
+      return `
+        <section class="view-enter space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1.5">
+                <i data-lucide="route" class="w-3.5 h-3.5"></i> Paso 4 de 4 · Plan de compra accionable
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-forest">Mi recorrido de compra</h1>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveCurrentComparison()" class="inline-flex items-center gap-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold px-4 py-2.5 shadow-soft transition">
+                <i data-lucide="bookmark-check" class="w-4 h-4"></i> Guardar en historial
+              </button>
+              <button onclick="navigate('comparador')" class="inline-flex items-center gap-1.5 rounded-xl bg-white border border-line text-forest text-xs font-bold px-4 py-2.5 hover:bg-canvas transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Comparador
+              </button>
+            </div>
+          </div>
+
+          <!-- TARJETA PRINCIPAL DE RECOMENDACIÓN -->
+          <div class="rounded-[28px] bg-forest text-white p-6 sm:p-8 shadow-hero relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-limeiq/10 blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-limeiq text-forest text-xs font-extrabold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Recomendación inteligente
+                </span>
+                <div>
+                  <p class="text-sm text-white/75 font-medium">Tu mejor decisión</p>
+                  <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Compra en ${w.label}</h2>
+                </div>
+                <p class="text-sm sm:text-base text-limeiq font-semibold">
+                  ${
+                    res.isTie
+                      ? 'Ambas opciones cuestan lo mismo. Te recomendamos realizar una sola visita para simplificar tu compra.'
+                      : res.headline
+                  }
+                </p>
+              </div>
+
+              <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/15 min-w-[240px]">
+                <p class="text-xs font-semibold text-white/70 uppercase tracking-wider">Gasto total estimado</p>
+                <p class="tabular-nums text-4xl font-extrabold text-white mt-1">${formatCOP(w.total)}</p>
+                <div class="mt-3 pt-3 border-t border-white/15 space-y-1 text-xs text-white/85">
+                  <div class="flex justify-between"><span>Subtotal productos</span><strong class="tabular-nums">${formatCOP(w.subtotal)}</strong></div>
+                  <div class="flex justify-between"><span>Transporte (${w.visits} ${w.visits === 1 ? 'visita' : 'visitas'})</span><strong class="tabular-nums">${formatCOP(w.transport)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DISTRIBUCIÓN POR VISITA / SUCURSAL -->
+          <div class="grid grid-cols-1 ${activeStores.length > 1 ? 'lg:grid-cols-2' : ''} gap-5">
+            ${activeStores
+              .map((sId, idx) => {
+                const storeMeta = STORES.find((s) => s.id === sId);
+                const lines = w.allocation[sId] || [];
+                const storeSub = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+                const visitTransport = idx === 0 ? state.prefs.firstTripCost : state.prefs.extraVisitCost;
+                return `
+                  <div class="bg-white rounded-3xl border border-line shadow-soft overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 bg-brand-subtle/60 border-b border-line flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-forest text-limeiq font-extrabold text-xs flex items-center justify-center">V${idx + 1}</span>
+                        <div>
+                          <h3 class="text-base font-extrabold text-forest">Visita ${idx + 1} · ${storeMeta.name}</h3>
+                          <p class="text-xs text-ink-secondary">${storeMeta.sector}</p>
+                        </div>
+                      </div>
+                      <span class="tabular-nums text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-line text-forest">${lines.length} productos</span>
+                    </div>
+
+                    <div class="divide-y divide-line flex-1">
+                      ${lines
+                        .map(
+                          (l) => `
+                          <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div>
+                              <p class="text-sm font-bold text-forest">${l.name} <span class="text-xs font-medium text-ink-secondary">(${l.presentation})</span></p>
+                              <p class="text-[11px] text-ink-secondary">Cant: ${l.qty} × <span class="tabular-nums">${formatCOP(l.unitPrice)}</span> · Obs: ${l.obs}</p>
+                            </div>
+                            <span class="tabular-nums text-sm font-extrabold text-forest">${formatCOP(l.lineTotal)}</span>
+                          </div>
+                        `
+                        )
+                        .join('')}
+                    </div>
+
+                    <div class="px-5 py-4 bg-canvas/80 border-t border-line space-y-1.5 text-xs">
+                      <div class="flex justify-between text-ink-secondary">
+                        <span>Subtotal ${storeMeta.name}</span>
+                        <strong class="tabular-nums text-forest">${formatCOP(storeSub)}</strong>
+                      </div>
+                      <div class="flex justify-between text-ink-secondary">
+                        <span>Transporte Visita ${idx + 1}</span>
+                        <strong class="tabular-nums text-forest">${formatCOP(visitTransport)}</strong>
+                      </div>
+                      <div class="flex justify-between pt-1.5 border-t border-line text-sm font-extrabold text-forest">
+                        <span>Total de esta visita</span>
+                        <span class="tabular-nums">${formatCOP(storeSub + visitTransport)}</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <!-- ACCIONES RÁPIDAS -->
+          <div class="bg-white rounded-3xl border border-line p-5 shadow-soft flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="navigate('lista')" class="inline-flex items-center gap-1.5 rounded-xl bg-canvas hover:bg-brand-subtle border border-line px-4 py-2.5 text-xs font-bold text-forest transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-brand"></i> Editar lista
+              </button>
+              <button onclick="navigate('preferencias')" class="inline-flex items-center gap-1.5 rounded-xl bg-canvas hover:bg-brand-subtle border border-line px-4 py-2.5 text-xs font-bold text-forest transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-brand"></i> Ajustar preferencias
+              </button>
+            </div>
+            <button onclick="navigate('historial')" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline">
+              Consultar historial de comparaciones <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VISTAS: 5. HISTORIAL VERSIONADO (PANTALLA CLAVE)
+    // =========================================================================
+    function renderHistorial() {
+      const selected = state.history.find((h) => h.id === state.selectedHistoryId) || state.history[0] || null;
+
+      return `
+        <section class="view-enter space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1.5">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i> Snapshots inmutables (HU-10)
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-forest">Historial de comparaciones</h1>
+              <p class="text-sm text-ink-secondary mt-1">Reabre decisiones pasadas con sus precios originales. Al recalcular se guarda una nueva versión sin sobrescribir la anterior.</p>
+            </div>
+            <button onclick="navigate('comparador')" class="inline-flex items-center gap-2 rounded-2xl bg-forest text-white text-xs font-bold px-4 py-2.5 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4 text-limeiq"></i> Nueva comparación
+            </button>
+          </div>
+
+          ${
+            state.history.length === 0
+              ? `
+                <div class="bg-white rounded-3xl border border-line p-10 text-center shadow-soft">
+                  <i data-lucide="history" class="w-10 h-10 text-ink-muted mx-auto mb-3"></i>
+                  <h2 class="text-lg font-bold text-forest">Aún no has guardado comparaciones</h2>
+                  <p class="text-sm text-ink-secondary mt-1">Desde Mi recorrido puedes guardar cualquier comparación para consultarla después.</p>
+                </div>
+              `
+              : `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <!-- Lista cronológica -->
+                  <div class="lg:col-span-5 space-y-2.5">
+                    ${state.history
+                      .map((snap) => {
+                        const active = selected && selected.id === snap.id;
+                        return `
+                          <button
+                            onclick="selectHistory('${snap.id}')"
+                            class="w-full text-left rounded-2xl p-4 border-2 transition ${
+                              active
+                                ? 'bg-forest text-white border-forest shadow-card'
+                                : 'bg-white border-line hover:border-brand text-forest shadow-soft'
+                            }"
+                          >
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                              <span class="text-[11px] font-semibold ${active ? 'text-white/75' : 'text-ink-secondary'}">${snap.createdAt}</span>
+                              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                active ? 'bg-limeiq text-forest' : 'bg-brand-subtle text-forest'
+                              }">v${snap.version || 1}${snap.parentId ? ' · Recalculada' : ''}</span>
+                            </div>
+                            <div class="flex items-end justify-between gap-2">
+                              <div>
+                                <p class="text-sm font-extrabold">${snap.winner ? snap.winner.label : 'Sin ganador'}</p>
+                                <p class="text-xs ${active ? 'text-white/75' : 'text-ink-secondary'} mt-0.5">${snap.winner ? `${snap.winner.visits} ${snap.winner.visits === 1 ? 'visita' : 'visitas'} · ${snap.items.length} productos` : ''}</p>
+                              </div>
+                              <p class="tabular-nums text-lg font-extrabold">${snap.winner ? formatCOP(snap.winner.total) : '—'}</p>
+                            </div>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+
+                  <!-- Detalle de snapshot -->
+                  <div class="lg:col-span-7">
+                    ${
+                      selected
+                        ? `
+                          <div class="bg-white rounded-3xl border border-line p-5 sm:p-6 shadow-soft space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-line">
+                              <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-forest text-limeiq">Versión v${selected.version || 1}</span>
+                                  <span class="text-xs text-ink-secondary">${selected.createdAt}</span>
+                                </div>
+                                <h2 class="text-xl font-extrabold text-forest mt-2">${selected.winner ? `Ganador: ${selected.winner.label}` : 'Sin ganador'}</h2>
+                                <p class="text-xs text-ink-secondary mt-0.5">${selected.note || selected.headline}</p>
+                              </div>
+                              <button onclick="recalculateSnapshot('${selected.id}')" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand hover:bg-brand-hover text-white text-xs font-bold px-4 py-2.5 shadow-soft transition shrink-0">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Recalcular ahora
+                              </button>
+                            </div>
+
+                            <!-- Aviso de snapshot inmutable -->
+                            <div class="rounded-2xl bg-brand-subtle/70 border border-brand-soft p-3.5 flex gap-2.5 text-xs text-forest">
+                              <i data-lucide="shield-check" class="w-4 h-4 text-brand shrink-0 mt-0.5"></i>
+                              <p>Estos son los precios registrados en la fecha de esta comparación. El historial conserva una copia inmutable de los datos originales.</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              <div class="rounded-2xl bg-canvas p-3.5 border border-line">
+                                <span class="text-[11px] font-semibold text-ink-secondary">Total guardado</span>
+                                <p class="tabular-nums text-lg font-extrabold text-forest mt-0.5">${selected.winner ? formatCOP(selected.winner.total) : '—'}</p>
+                              </div>
+                              <div class="rounded-2xl bg-canvas p-3.5 border border-line">
+                                <span class="text-[11px] font-semibold text-ink-secondary">Transporte aplicado</span>
+                                <p class="tabular-nums text-lg font-extrabold text-forest mt-0.5">${selected.winner ? formatCOP(selected.winner.transport) : '—'}</p>
+                              </div>
+                              <div class="rounded-2xl bg-canvas p-3.5 border border-line col-span-2 sm:col-span-1">
+                                <span class="text-[11px] font-semibold text-ink-secondary">Visita adicional</span>
+                                <p class="tabular-nums text-lg font-extrabold text-forest mt-0.5">${formatCOP(selected.prefs.extraVisitCost)}</p>
+                              </div>
+                            </div>
+
+                            <div>
+                              <h3 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5">Detalle de ofertas originales</h3>
+                              <div class="divide-y divide-line border border-line rounded-2xl overflow-hidden">
+                                ${selected.items
+                                  .map((item) => {
+                                    const bestStoreId = selected.winner
+                                      ? Object.keys(selected.winner.allocation).find((k) =>
+                                          selected.winner.allocation[k].some((l) => l.productId === item.id)
+                                        )
+                                      : null;
+                                    const applied = bestStoreId ? item.prices[bestStoreId] : null;
+                                    return `
+                                      <div class="px-4 py-3 flex items-center justify-between gap-3 bg-white">
+                                        <div>
+                                          <p class="text-xs font-bold text-forest">${item.name} · ${item.presentation}</p>
+                                          <p class="text-[11px] text-ink-secondary">Tienda ${bestStoreId || '—'} · Obs original: ${applied ? applied.obs : BASE_OBS}</p>
+                                        </div>
+                                        <span class="tabular-nums text-sm font-extrabold text-forest">${applied && applied.price ? formatCOP(applied.price * item.qty) : '—'}</span>
+                                      </div>
+                                    `;
+                                  })
+                                  .join('')}
+                              </div>
+                            </div>
+                          </div>
+                        `
+                        : ''
+                    }
+                  </div>
+                </div>
+              `
+          }
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER PRINCIPAL
+    // =========================================================================
+    function render() {
+      renderNav();
+      const main = document.getElementById('main-content');
+      if (state.route === 'lista') {
+        main.innerHTML = renderLista();
+        renderListaResultsOnly();
+      } else if (state.route === 'preferencias') {
+        main.innerHTML = renderPreferencias();
+      } else if (state.route === 'comparador') {
+        main.innerHTML = renderComparador();
+      } else if (state.route === 'recorrido') {
+        main.innerHTML = renderRecorrido();
+      } else if (state.route === 'historial') {
+        main.innerHTML = renderHistorial();
+      }
+      lucide.createIcons();
+    }
+
+    ensureInitialHistory();
+    render();
+  </script>
+</body>
+</html>
