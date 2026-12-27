@@ -44,6 +44,7 @@ async function bootstrap() {
     )
     .setVersion('0.1.0')
     .addTag('Health', 'Verificación de estado operativo del servicio')
+    .addTag('Auth', 'Registro, inicio de sesión y perfil de usuario (HU-01)')
     .addBearerAuth(
       {
         type: 'http',

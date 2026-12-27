@@ -1,6 +1,7 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { HEALTH_SERVICE, type IHealthService } from '../../application';
+import { Public } from '../auth/auth-public.decorator';
 import { HealthResponseDto } from './health-response.dto';
 
 @ApiTags('Health')
@@ -12,6 +13,7 @@ export class HealthController {
   ) {}
 
   @Get()
+  @Public()
   @ApiOperation({
     summary: 'Verificar el estado del backend',
     description:
