@@ -21,7 +21,7 @@ Este documento es el acuerdo entre frontend y backend para que ambas partes avan
 | Fechas | ISO 8601 con zona horaria, por ejemplo `2026-12-15T14:30:00.000Z` |
 | IDs | Strings opacos; el cliente no debe interpretar su contenido |
 | Autenticación | `Authorization: Bearer <accessToken>` en endpoints protegidos |
-| Roles | `COMPRADOR` (por defecto al registrarse) y `ADMIN` (creado por seed, nunca por registro público) |
+| Roles | `COMPRADOR` (por defecto al registrarse), `ADMIN` (creado por seed, nunca por registro público) y `REVISOR` (pendiente de detalle para HU-20: aprueba o rechaza precios dudosos; endpoint `PATCH /api/ofertas/{id}/revision` por definir en esa historia) |
 | Aislamiento | Un usuario no puede leer ni modificar listas, comparaciones o historial de otro; el backend responde `404` para no filtrar existencia |
 | Precisión | El frontend no recalcula el motor de compra; muestra y formatea lo que devuelve el backend |
 | Secretos | Nunca incluir tokens, contraseñas, `.env`, facturas reales ni datos personales en ejemplos o fixtures |
@@ -100,6 +100,7 @@ Fixture: `errorRedMock`.
 | `GET /api/comparaciones` | Bearer | COMPRADOR | Listar mi historial de comparaciones | HU-10 |
 | `GET /api/comparaciones/{id}` | Bearer | COMPRADOR | Reabrir una comparación guardada con precios originales | HU-10 |
 | `POST /api/ofertas/importar` | Bearer | ADMIN | Importar ofertas por CSV con reporte por fila | HU-11 / HU-12 |
+| `POST /api/facturas/extraer` | Bearer | ADMIN | Proponer renglones de una factura sintética con IA; siempre exige confirmación humana | HU-13 |
 
 ---
 
@@ -591,7 +592,70 @@ codigo_sucursal,ean,marca,nombre,presentacion,unidad,precio_cop,fecha_observacio
 
 ---
 
-## 10. Mapeo con pantallas y estados de UI
+## 10. Facturas con IA (administrador, condicional)
+
+### 10.1 `POST /api/facturas/extraer`
+
+Requiere Bearer y rol `ADMIN` (`401` sin token, `403` para `COMPRADOR`). Historia `Could`/Sprint 3: solo se habilita cuando el flujo principal está estable.
+
+**Content-Type:** `application/json`. La factura viaja en memoria, en Base64, y nunca se persiste ni se registra en logs. Solo se aceptan facturas sintéticas o anonimizadas.
+
+**Cuerpo** (`ExtraerFacturaRequest`):
+
+```json
+{
+  "nombre": "factura-demo.pdf",
+  "mimeType": "application/pdf",
+  "contenidoBase64": "<contenido Base64>"
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `nombre` | Obligatorio; 1 a 255 caracteres |
+| `mimeType` | `image/jpeg`, `image/png`, `image/webp` o `application/pdf` |
+| `contenidoBase64` | Base64 del archivo; tamaño decodificado máximo 5 MiB |
+
+**Respuesta `200 OK`** (`ExtraccionFacturaResponse`) con dos formas:
+
+```json
+{
+  "estado": "PROPUESTA_LISTA",
+  "requiereConfirmacionManual": true,
+  "propuesta": {
+    "proveedor": "gemini",
+    "modelo": "gemini-2.0-flash",
+    "renglones": [
+      {
+        "descripcion": "Arroz 1 kg",
+        "cantidad": 1,
+        "precioUnitarioCop": 4900,
+        "confianza": 0.9
+      }
+    ]
+  }
+}
+```
+
+```json
+{
+  "estado": "REVISION_MANUAL",
+  "requiereConfirmacionManual": true,
+  "motivo": "PROVEEDOR_NO_DISPONIBLE",
+  "mensaje": "El servicio de IA no está disponible en este momento. Puedes continuar con la entrada manual."
+}
+```
+
+- `estado`: `PROPUESTA_LISTA` cuando hay renglones que confirmar; `REVISION_MANUAL` cuando toca digitar a mano.
+- `requiereConfirmacionManual` es siempre `true`: ningún renglón propuesto se persiste sin confirmación humana (la confirmación es un paso aparte de la UI).
+- `motivo` solo aparece con `REVISION_MANUAL`: `ARCHIVO_INVALIDO`, `PROVEEDOR_NO_DISPONIBLE`, `RESPUESTA_INVALIDA` o `SIN_RENGLONES`.
+- `precioUnitarioCop` puede ser `null` cuando la factura no lo muestra; `confianza` está entre 0 y 1.
+- Errores: `400` cuerpo inválido (nombre, tipo MIME o Base64); `422` archivo vacío, demasiado grande o con tipo no permitido; la caída o timeout del proveedor **no** es error HTTP: responde `200` con `REVISION_MANUAL` y mensaje claro.
+- Tipos compartidos y fixture (`extraccionFacturaPropuestaMock`) se agregan a `shared/contracts` junto con la UI de confirmación.
+
+---
+
+## 11. Mapeo con pantallas y estados de UI
 
 | Pantalla / necesidad | Endpoints | Fixtures |
 |---|---|---|
@@ -603,12 +667,13 @@ codigo_sucursal,ean,marca,nombre,presentacion,unidad,precio_cop,fecha_observacio
 | Faltantes | `estado`, `faltantes`, `combinacionesValidas` vacías | `comparacionFaltanteHuevosMock` |
 | Historial | `GET /comparaciones`, `GET /comparaciones/{id}` | `historialComparacionesMock` |
 | Importación admin | `POST /ofertas/importar` | `importacionCsvConErroresMock` |
+| Factura IA (admin) | `POST /facturas/extraer` | pendiente: `extraccionFacturaPropuestaMock` |
 
-Estados de UI cubiertos: carga, vacío, error de red, ganadora individual, ganadora pareja, empate, faltante total y CSV con fila inválida + fila válida.
+Estados de UI cubiertos: carga, vacío, error de red, ganadora individual, ganadora pareja, empate, faltante total y CSV con fila inválida + fila válida. Pendiente con HU-13: propuesta IA lista para confirmar y revisión manual con mensaje.
 
 ---
 
-## 11. Uso de los tipos y mocks
+## 12. Uso de los tipos y mocks
 
 ```ts
 import type {
@@ -629,7 +694,7 @@ import {
 - Los cambios de contrato se anuncian en el issue correspondiente y se hacen en un PR pequeño y revisado por backend y frontend; no se modifica un campo silenciosamente.
 - No agregar lógica de negocio en `shared/contracts`: el motor real vive en el dominio del backend (HU-06).
 
-## 12. Validación del contrato
+## 13. Validación del contrato
 
 - `shared/contracts/tsconfig.json` permite verificar tipos con el TypeScript del backend (`npx tsc -p shared/contracts/tsconfig.json`).
 - `backend/src/presentation/contracts/contracts.spec.ts` valida DTOs de entrada y comprueba los valores clave de los fixtures de la página 3, faltante total, error de red y CSV.
