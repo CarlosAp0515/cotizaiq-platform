@@ -1,6 +1,6 @@
 # Uso de Inteligencia Artificial — CotizaIQ
 
-> **Responsable de este registro:** Sergio Tobías (`@DSergioTobias`) · **Actualización:** 23 de diciembre de 2026  
+> **Responsable de este registro:** Sergio Tobías (`@DSergioTobias`) · **Actualización:** 27 de diciembre de 2026  
 > **Propósito:** cumplir el requisito de RIWI de usar la IA de forma consciente, responsable, transparente y verificable, tanto en el proceso de desarrollo como en la funcionalidad opcional del producto.
 
 La IA en el desarrollo es **obligatoria** según RIWI; la IA como funcionalidad del producto es **opcional**. En CotizaIQ la lectura asistida de facturas (HU-13 / #22) es una historia `Could` y condicional: solo se integra cuando el flujo principal esté estable.
@@ -15,6 +15,7 @@ Cada integrante debe registrar aquí el uso relevante de asistentes de IA o auto
 | 2026-12-19 | Sergio Tobías | Asistente de IA en OpenCode | Borrador del contrato de API, tipos compartidos, fixtures, DTOs y pruebas de contrato                               | PR #26 (`docs/contratos-api.md`, `shared/contracts/`, `backend/src/presentation/contracts/`) | Pendiente de aprobación de pares; CI en verde                  |
 | 2026-12-20 | Sergio Tobías | Asistente de IA en OpenCode | Preparación de Dockerfile multi-etapa y guía de despliegue                                                          | PR #27 (`backend/Dockerfile`, `backend/.dockerignore`, `docs/despliegue.md`)                 | Pendiente de revisión de pares; CI y smoke test local en verde |
 | 2026-12-23 | Sergio Tobías | Asistente de IA en OpenCode | Implementación aislada del adaptador de factura (puerto, caso de uso, adaptador Gemini con pruebas) y este registro | Rama `feature/22-hu-13-factura-ia` (PR pendiente)                                            | Pendiente de revisión humana/CI antes de integrar              |
+| 2026-12-27 | Sergio Tobías | Asistente de IA en Kiro      | Integración del endpoint `POST /api/facturas/extraer`: módulo NestJS con selección de adaptador por configuración, DTOs validados, controlador con mapeo de errores y pruebas nuevas | PR #28 (`backend/src/factura-ia.module.ts`, `backend/src/presentation/factura-ia/`)           | Typecheck/lint/build y 22/22 tests en verde; smoke test local 200/400 sin clave de IA |
 
 > Los demás integrantes (Kevin, Carlos, Camilo, Saúl) deben agregar sus propios registros cuando usen IA para código, documentación, diseño o pruebas. No se deben incluir claves, tokens, capturas con datos personales ni contenido de facturas reales.
 
@@ -56,8 +57,9 @@ La implementación aislada vive en:
 - **Aplicación:** `backend/src/application/factura-ia/` — puerto `ProveedorExtraccionFactura` y caso de uso `ExtraerFacturaUseCase` (valida archivo, orquesta, filtra renglones inválidos y garantiza fallback manual).
 - **Infraestructura:** `backend/src/infrastructure/ia/gemini-factura.adapter.ts` — adaptador a Gemini con timeout, API key solo en el encabezado del servidor y parseo seguro de la respuesta; `fetch` inyectable para pruebas.
 - **Pruebas:** specs junto al caso de uso y al adaptador, usando proveedor simulado; no requieren red ni API key real.
+- **Módulo y endpoint:** `backend/src/factura-ia.module.ts` elige el adaptador por configuración (`AI_PROVIDER`/`AI_API_KEY`/`AI_MODEL`) con un proveedor no configurado que degrada a revisión manual en lugar de romper el arranque; `backend/src/presentation/factura-ia/` expone `POST /api/facturas/extraer` con DTO validado (`nombre`, `mimeType`, `contenidoBase64`) y respuesta documentada en OpenAPI (`PROPUESTA_LISTA` o `REVISION_MANUAL` con motivo y mensaje; `422` para archivo inválido).
 
-La integración con el endpoint HTTP, la autorización y la pantalla de carga/revisión se hará cuando el flujo principal y el frontend estén disponibles; no forma parte de este avance aislado.
+La autorización del endpoint (rol `ADMIN` con los guards JWT de HU-01) y la pantalla de carga/revisión se habilitan al integrar los PRs #32 y el frontend; el endpoint ya queda cableado y probado sin secretos.
 
 ### 2.4 Variables de entorno previstas
 
@@ -72,7 +74,9 @@ En `backend/.env.example` quedan comentadas (sin valores reales):
 - [ ] Decidir proveedor definitivo, modelo y presupuesto (la guía reserva hasta $15.000 COP/mes para IA).
 - [ ] Configurar `AI_API_KEY` como secreto en la plataforma cloud; nunca en Git.
 - [ ] Definir y documentar consentimiento, plazo de borrado y condiciones del servicio antes de aceptar facturas reales.
-- [ ] Implementar el endpoint/módulo NestJS que conecte el caso de uso con la autenticación existente.
+- [x] Implementar el endpoint/módulo NestJS `POST /api/facturas/extraer` (hecho en esta rama, con degradación controlada sin clave de IA).
+- [ ] Activar `@Roles('ADMIN')` y el guard JWT del endpoint al integrar HU-01 (PR #32).
+- [ ] Agregar la sección del endpoint al contrato de API en HT-05 (PR #26).
 - [ ] Implementar la UI de carga y revisión (Camilo como apoyo) cuando el frontend esté inicializado.
 - [ ] Ejecutar pruebas con facturas sintéticas y registrar evidencia en el issue #22.
 - [ ] Confirmar que el flujo principal (auth, listas, motor, comparador, recorrido y faltantes) esté estable antes de desplegar la funcionalidad.

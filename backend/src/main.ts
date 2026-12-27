@@ -44,6 +44,10 @@ async function bootstrap() {
     )
     .setVersion('0.1.0')
     .addTag('Health', 'Verificación de estado operativo del servicio')
+    .addTag(
+      'Facturas IA',
+      'Extracción asistida de renglones de facturas sintéticas o anonimizada (HU-13)',
+    )
     .addBearerAuth(
       {
         type: 'http',
