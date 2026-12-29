@@ -32,8 +32,8 @@ Frontend estático (React + Vite)  ──►  Backend NestJS (contenedor)  ─�
 | `PORT`                   | Sí                     | La asigna la plataforma o se configura (por defecto `3000`); el contenedor escucha en todas las interfaces |
 | `FRONTEND_URL`           | Sí                     | Origen HTTPS exacto del frontend para CORS, sin barra final                                                |
 | `DATABASE_URL`           | Cuando exista HT-04    | Conexión PostgreSQL gestionada; guardar como secreto de la plataforma                                      |
-| `JWT_SECRET`             | Cuando exista HU-01    | Secreto aleatorio largo para firmar tokens; guardar como secreto de la plataforma                          |
-| Variables de IA (`AI_*`) | No en esta historia    | Solo cuando se apruebe HU-13 (#22); permanecen deshabilitadas                                              |
+| `JWT_SECRET`             | Sí en `production`      | Secreto aleatorio largo para firmar tokens; el backend ahora **rechaza arrancar** en `production` sin él (mínimo 32 caracteres y distinto del valor de desarrollo commiteado) |
+| Variables de IA (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`) | No en esta historia | Solo cuando se apruebe HU-13 (#22); permanecen deshabilitadas; el adaptador implementado espera `AI_PROVIDER=gemini` |
 
 `backend/.env.example` es la referencia de nombres; no contiene valores reales.
 
@@ -73,6 +73,8 @@ Frontend estático (React + Vite)  ──►  Backend NestJS (contenedor)  ─�
 - [`backend/Dockerfile`](../backend/Dockerfile): build multi-etapa con Node 20 Alpine, instala dependencias, compila NestJS, deja runtime de producción sin devDependencies, ejecuta como usuario `node`, expone `PORT` y define healthcheck contra `/api/health`.
 - [`backend/.dockerignore`](../backend/.dockerignore): excluye `node_modules`, `dist`, `coverage`, `.env*` y archivos de entorno local para no filtrar secretos al contexto de build.
 - Esta guía de despliegue y lista de prerrequisitos.
+- **Validación de secretos al arrancar** (`backend/src/infrastructure/config/env.validation.ts`): en `NODE_ENV=production` el backend exige un `JWT_SECRET` presente, de al menos 32 caracteres y distinto del valor de desarrollo commiteado; además valida `ADMIN_*` y `AI_*` opcionales. Cubierto por pruebas en `env.validation.spec.ts`.
+- [`docker-compose.yml`](../docker-compose.yml): levanta PostgreSQL 16 y la imagen del backend con `NODE_ENV=production`, exigiendo `JWT_SECRET` exportado para arrancar; permite ensayar localmente el mismo flujo de secretos que exigirá la plataforma cloud.
 
 ## 6. Evidencia esperada para cerrar HU-14
 
@@ -81,6 +83,7 @@ Frontend estático (React + Vite)  ──►  Backend NestJS (contenedor)  ─�
 - [ ] El frontend consulta el backend público y muestra el estado de conexión.
 - [ ] PostgreSQL gestionado creado y conectado (cuando HT-04 esté disponible).
 - [ ] Variables de entorno configuradas en la plataforma; ningún secreto en GitHub.
+- [ ] `JWT_SECRET` único por entorno, generado con `openssl rand -hex 32` (la validación de arranque lo exige en `production`).
 - [ ] Captura de pantalla desde móvil/otro dispositivo y enlaces pegados en el issue #8.
 - [ ] README principal actualizado con URLs, plataforma y pasos de despliegue.
 - [ ] Revisión de cuotas/plan gratuito y estrategia para que el servicio no se duerma durante la sustentación.
@@ -98,3 +101,14 @@ curl http://localhost:3000/api/health
 ```
 
 La construcción local ya fue validada en CI (`Backend checks`). La construcción de la imagen Docker y el despliegue en cloud se verifican cuando el equipo elija proveedor y proporcione la cuenta correspondiente.
+
+Verificación con la imagen de producción (Compose):
+
+```bash
+# Desde la raíz del repositorio; JWT_SECRET es obligatorio para que arranque.
+JWT_SECRET=$(openssl rand -hex 32) docker compose up --build
+curl http://localhost:3000/api/health
+# Sin JWT_SECRET se espera un error explícito del backend o de Compose,
+# nunca un arranque silencioso con el secreto de desarrollo.
+docker compose down
+```
