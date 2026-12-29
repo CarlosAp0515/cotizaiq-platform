@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
+import { FaltantesPanel } from '../comparador/FaltantesPanel';
 import {
   SUCURSALES_PILOTO,
   type DemoScenarioKey,
@@ -256,52 +257,12 @@ export function RecorridoPage() {
         </div>
       )}
 
-      {/* Estado sin recorrido confirmado (faltantes) */}
+      {/* Estado sin recorrido confirmado (faltantes — HU-09) */}
       {statusMode === 'ready' && !ganadora && (
-        <div
-          className="mx-auto max-w-2xl rounded-3xl border border-red-200 bg-red-50/70 p-8 text-center shadow-soft"
-          role="alert"
-        >
-          <CircleAlert
-            className="mx-auto mb-3 h-10 w-10 text-red-700"
-            aria-hidden="true"
-          />
-          <span className="inline-block rounded-full bg-red-100 px-3 py-0.5 text-[11px] font-bold uppercase text-red-800">
-            Sin ganador declarado
-          </span>
-          <h2 className="mt-2 text-xl font-extrabold text-red-950">
-            No hay un recorrido confirmado disponible
-          </h2>
-          <p className="mt-2 text-sm text-red-900/90">
-            {data.faltantes.length > 0
-              ? `Faltan ofertas válidas para: ${data.faltantes
-                  .map((f) => f.nombre)
-                  .join(', ')}. `
-              : ''}
-            Tu lista ({data.productos.length} productos) y tus preferencias se
-            conservan intactas.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/lista"
-              className="rounded-2xl bg-red-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-900"
-            >
-              Editar lista
-            </Link>
-            <Link
-              to="/preferencias"
-              className="rounded-2xl border border-red-200 bg-white px-5 py-2.5 text-sm font-bold text-red-900"
-            >
-              Ajustar preferencias
-            </Link>
-            <Link
-              to="/comparador"
-              className="rounded-2xl border border-line bg-white px-5 py-2.5 text-sm font-bold text-forest"
-            >
-              Volver al comparador
-            </Link>
-          </div>
-        </div>
+        <FaltantesPanel
+          data={data}
+          onRetry={() => setScenario('escenario-1000')}
+        />
       )}
 
       {/* Recorrido ganador */}

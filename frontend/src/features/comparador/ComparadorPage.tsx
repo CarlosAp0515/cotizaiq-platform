@@ -16,6 +16,7 @@ import {
   MenorUnitarioBadge,
   PendienteBadge,
 } from '../../components/ui/Badges';
+import { FaltantesPanel } from './FaltantesPanel';
 import {
   SUCURSALES_PILOTO,
   type DemoScenarioKey,
@@ -229,43 +230,10 @@ export function ComparadorPage() {
         <>
           {/* Alerta sin combinación completa (HU-09) */}
           {data.estado === 'SIN_COMBINACION_COMPLETA' && (
-            <div
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center"
-              role="alert"
-            >
-              <div className="flex items-start gap-3">
-                <CircleAlert
-                  className="mt-0.5 h-6 w-6 shrink-0 text-red-700"
-                  aria-hidden="true"
-                />
-                <div>
-                  <span className="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold uppercase text-red-800">
-                    Sin ganador declarado
-                  </span>
-                  <h2 className="mt-1 text-base font-extrabold text-red-950">
-                    No encontramos una combinación completa.
-                  </h2>
-                  <p className="mt-1 text-xs text-red-900/90 sm:text-sm">
-                    Faltantes: {data.faltantes.map((f) => f.nombre).join(', ')}.
-                    Tu lista y preferencias se conservan intactas.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  to="/lista"
-                  className="rounded-xl bg-red-800 px-4 py-2 text-xs font-bold text-white hover:bg-red-900"
-                >
-                  Editar lista
-                </Link>
-                <Link
-                  to="/preferencias"
-                  className="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-900"
-                >
-                  Ajustar preferencias
-                </Link>
-              </div>
-            </div>
+            <FaltantesPanel
+              data={data}
+              onRetry={() => setScenario('escenario-1000')}
+            />
           )}
 
           {/* KPIs principales */}
