@@ -1,0 +1,21 @@
+# Normalización de finales de línea (HU-14 / CI).
+#
+# El repo se edita desde Windows con autocrlf, lo que deja copias de trabajo
+# CRLF que rompen la ejecución local de scripts bash (check-clean-architecture
+# y check-code-quality) y produce falsos positivos en `prettier --check`.
+# En CI (ubuntu) el checkout es LF y los checks pasan; estos atributos hacen
+# que cualquier clon se comporte igual que CI.
+#
+# Tras aplicar este archivo en un clon existente, renormaliza una vez con:
+#   git add --renormalize .
+
+* text=auto
+*.sh text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+Dockerfile text eol=lf
