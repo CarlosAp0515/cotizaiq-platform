@@ -20,7 +20,7 @@ Esta carpeta concentra la documentación funcional, técnica y de proceso del Pr
 | Producto y alcance | `docs/01-producto/` | Alcance del MVP, catálogo piloto, validación con 5 compradores, mockups y decisiones de producto | Planificado (Sprint 1) |
 | Arquitectura | `docs/02-arquitectura.md` | Clean Architecture del backend, responsabilidades frontend/backend, diagramas, decisiones técnicas y justificación del stack | Planificado (Sprint 1) |
 | Modelo de datos | `docs/03-modelo-de-datos.md` | DER, normalización 3FN, entidades, relaciones, restricciones, historial de ofertas y snapshots de comparación | Planificado (Sprint 1, HT-04) |
-| Contrato de API | `docs/contratos-api.md` | Endpoints, DTOs, respuestas de error, ejemplos y escenarios de la página 3 | Planificado (Sprint 1, HT-05) |
+| Contrato de API | [`docs/contratos-api.md`](contratos-api.md) | Endpoints, DTOs, respuestas de error, ejemplos y escenarios de la página 3 | Disponible (Sprint 1, HT-05) |
 | Scrum | `docs/04-scrum/` | Actas de planning, review y retrospectiva, acuerdos, impedimentos, evidencias y decisiones por sprint | En curso |
 | Pruebas | `docs/05-pruebas/` | Plan de pruebas, casos y escenarios, registro de defectos, correcciones y evidencias de aceptación | Planificado (Sprint 2–3) |
 | Uso de IA | `docs/06-uso-de-ia.md` | Registro transparente de herramientas de IA/automatización usadas en el desarrollo, propósito, validación humana y responsable | Planificado (Sprint 1–3) |
@@ -32,6 +32,8 @@ Esta carpeta concentra la documentación funcional, técnica y de proceso del Pr
 | Documento | Descripción |
 |---|---|
 | [README.md](../README.md) | README principal: problema, alcance, stack, estructura, equipo, Scrum, Git y primeros pasos. |
+| [docs/contratos-api.md](contratos-api.md) | Contrato de API v0.1: endpoints, DTOs, errores, mocks y escenarios de la página 3 (HT-05). |
+| [shared/contracts/README.md](../shared/contracts/README.md) | Tipos TypeScript compartidos y fixtures/mocks del contrato de API. |
 | [docs/README.md](README.md) | Este índice de documentación. |
 | [backend/README.md](../backend/README.md) | Punto de partida del carril backend (NestJS + TypeScript). |
 | [frontend/README.md](../frontend/README.md) | Punto de partida del carril frontend (React + TypeScript). |
