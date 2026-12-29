@@ -1,4 +1,4 @@
-import {
+﻿import {
   fireEvent,
   render,
   screen,
@@ -41,7 +41,9 @@ describe('ListaPage (HU-03)', () => {
 
   it('muestra la lista vacía y bloquea comparar explicando el motivo', async () => {
     renderLista();
-    await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' });
+    await screen.findByRole('button', {
+      name: 'Agregar Arroz (1 kg) a mi lista',
+    });
 
     const lista = obtenerRegionLista();
     expect(within(lista).getByText('Tu lista está vacía')).toBeInTheDocument();
@@ -67,7 +69,9 @@ describe('ListaPage (HU-03)', () => {
   it('agrega un producto y habilita el enlace para comparar', async () => {
     renderLista();
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      await screen.findByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     );
 
     const lista = obtenerRegionLista();
@@ -91,7 +95,7 @@ describe('ListaPage (HU-03)', () => {
   it('acumula la cantidad cuando se agrega dos veces el mismo producto sin duplicarlo', async () => {
     renderLista();
     const agregarArroz = await screen.findByRole('button', {
-      name: 'Agregar Arroz a mi lista',
+      name: 'Agregar Arroz (1 kg) a mi lista',
     });
 
     fireEvent.click(agregarArroz);
@@ -112,7 +116,9 @@ describe('ListaPage (HU-03)', () => {
     expect(within(catalogoRegion).getByText('En lista: 2')).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Agregar Leche a mi lista' }),
+      screen.getByRole('button', {
+        name: 'Agregar Leche (1 L) a mi lista',
+      }),
     );
     expect(within(lista).getAllByRole('listitem')).toHaveLength(2);
     expect(
@@ -123,7 +129,9 @@ describe('ListaPage (HU-03)', () => {
   it('rechaza cantidades 0, negativas, decimales y texto sin modificar el ítem', async () => {
     renderLista();
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      await screen.findByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     );
 
     const lista = obtenerRegionLista();
@@ -165,7 +173,9 @@ describe('ListaPage (HU-03)', () => {
   it('permite editar la cantidad con valores válidos y eliminar el producto', async () => {
     renderLista();
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      await screen.findByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     );
 
     const lista = obtenerRegionLista();
@@ -217,7 +227,9 @@ describe('ListaPage (HU-03)', () => {
 
   it('filtra el catálogo por nombre o EAN', async () => {
     renderLista();
-    await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' });
+    await screen.findByRole('button', {
+      name: 'Agregar Arroz (1 kg) a mi lista',
+    });
     const busqueda = screen.getByRole('searchbox', {
       name: /Buscar por nombre o EAN/i,
     });
@@ -225,21 +237,25 @@ describe('ListaPage (HU-03)', () => {
     fireEvent.change(busqueda, { target: { value: '7700000000011' } });
     await waitFor(() =>
       expect(
-        screen.queryByRole('button', { name: 'Agregar Leche a mi lista' }),
+        screen.queryByRole('button', { name: /Agregar Leche/ }),
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      screen.getByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     ).toBeInTheDocument();
 
     fireEvent.change(busqueda, { target: { value: 'leche' } });
     await waitFor(() =>
       expect(
-        screen.queryByRole('button', { name: 'Agregar Arroz a mi lista' }),
+        screen.queryByRole('button', { name: /Agregar Arroz/ }),
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole('button', { name: 'Agregar Leche a mi lista' }),
+      screen.getByRole('button', {
+        name: 'Agregar Leche (1 L) a mi lista',
+      }),
     ).toBeInTheDocument();
 
     fireEvent.change(busqueda, { target: { value: 'sin coincidencias' } });
@@ -251,7 +267,7 @@ describe('ListaPage (HU-03)', () => {
   });
 
   it('muestra el estado de carga del catálogo', () => {
-    vi.spyOn(catalogo, 'listarProductos').mockImplementation(
+    vi.spyOn(catalogo, 'buscarProductos').mockImplementation(
       () => new Promise<never>(() => undefined),
     );
     renderLista();
@@ -263,7 +279,7 @@ describe('ListaPage (HU-03)', () => {
 
   it('muestra el estado de error del catálogo y permite reintentar', async () => {
     const spy = vi
-      .spyOn(catalogo, 'listarProductos')
+      .spyOn(catalogo, 'buscarProductos')
       .mockRejectedValueOnce(new Error('red caída'));
     renderLista();
 
@@ -279,7 +295,9 @@ describe('ListaPage (HU-03)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(
-      await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      await screen.findByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/No pudimos cargar el catálogo/i),
@@ -301,7 +319,9 @@ describe('Borrador de Mi lista en la navegación (HU-03)', () => {
     const { unmount } = render(<App />);
 
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Agregar Arroz a mi lista' }),
+      await screen.findByRole('button', {
+        name: 'Agregar Arroz (1 kg) a mi lista',
+      }),
     );
     expect(
       within(obtenerRegionLista()).getByRole('textbox', {

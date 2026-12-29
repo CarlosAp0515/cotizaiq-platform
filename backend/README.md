@@ -14,30 +14,43 @@ backend/src/
 │   │                     # ⚠️ Regla: Sin imports de @nestjs, Prisma, Express ni validadores HTTP
 │   ├── health/
 │   │   └── health.entity.ts
+│   ├── productos/
+│   │   └── producto.entity.ts  # Producto, UnidadMedida y búsqueda activa por nombre/EAN
 │   └── index.ts
 │
 ├── application/          # Capa de Aplicación (Casos de uso y contratos de puertos/servicios)
 │   │                     # ⚠️ Regla: Depende solo del dominio y contratos
 │   ├── health/
 │   │   └── health-service.interface.ts
+│   ├── productos/
+│   │   └── productos-service.interface.ts  # Puerto IProductosService + token PRODUCTOS_SERVICE
 │   └── index.ts
 │
 ├── infrastructure/       # Capa de Infraestructura (Implementaciones, DB, adaptadores externos)
 │   ├── config/           # Validación de variables de entorno con class-validator
 │   │   └── env.validation.ts
-│   └── health/           # Implementación del servicio de Health
-│       ├── health.service.ts
-│       └── health.service.spec.ts
+│   ├── health/           # Implementación del servicio de Health
+│   │   ├── health.service.ts
+│   │   └── health.service.spec.ts
+│   └── productos/        # Catálogo semilla HT-05 y búsqueda de productos activos
+│       ├── productos.seed.ts
+│       ├── productos.service.ts
+│       └── productos.service.spec.ts
 │
 ├── presentation/         # Capa de Presentación (Controladores HTTP, DTOs, Filtros)
 │   ├── filters/          # Filtro global de excepciones con formato estándar
 │   │   └── http-exception.filter.ts
-│   └── health/           # Controlador y DTOs de OpenAPI/Swagger
-│       ├── health-response.dto.ts
-│       ├── health.controller.ts
-│       └── health.controller.spec.ts
+│   ├── health/           # Controlador y DTOs de OpenAPI/Swagger
+│   │   ├── health-response.dto.ts
+│   │   ├── health.controller.ts
+│   │   └── health.controller.spec.ts
+│   └── productos/        # GET /api/productos?q= (público, Swagger)
+│       ├── productos.dto.ts
+│       ├── productos.controller.ts
+│       └── productos.controller.spec.ts
 │
 ├── health.module.ts      # Módulo de Health que orquesta dependencias
+├── productos.module.ts   # Módulo de Productos que orquesta dependencias
 ├── app.module.ts         # Módulo raíz de la aplicación
 └── main.ts               # Punto de entrada (Prefijo /api, Swagger en /docs, ValidationPipe)
 ```
@@ -88,6 +101,7 @@ npm run start:prod
 Una vez en ejecución:
 * **API base:** [http://localhost:3000/api](http://localhost:3000/api)
 * **Health Check:** [http://localhost:3000/api/health](http://localhost:3000/api/health)
+* **Productos (HU-02):** [http://localhost:3000/api/productos](http://localhost:3000/api/productos) — busca productos activos por nombre o EAN con `?q=`, por ejemplo `/api/productos?q=arroz` o `/api/productos?q=7700000000011`; `q` admite máximo 100 caracteres.
 * **Documentación Swagger / OpenAPI:** [http://localhost:3000/docs](http://localhost:3000/docs)
 
 ---

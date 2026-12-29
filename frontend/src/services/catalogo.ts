@@ -2,8 +2,13 @@ import type { Producto, ProductosResponse } from './contracts';
 
 /**
  * Catálogo de demostración alineado con `catalogoProductosMock` de
- * shared/contracts (HT-05). HU-02 reemplazará `listarProductos` por la
- * consulta real a GET /api/productos?q= sin cambiar la interfaz de la página.
+ * shared/contracts (HT-05): solo las 5 referencias activas del seed, sin
+ * inventar productos en el frontend.
+ *
+ * Contrato de GET /api/productos?q= (HU-02 / HT-05): búsqueda pública por
+ * nombre o EAN, solo productos activos, orden por nombre ascendente y luego id.
+ * Cuando se integre el backend, esta función se reemplaza por la llamada HTTP
+ * manteniendo la misma firma.
  */
 const CATALOGO_PRODUCTOS_DEMO: Producto[] = [
   {
@@ -67,14 +72,15 @@ function compararProductos(a: Producto, b: Producto): number {
 }
 
 /**
- * Contrato de GET /api/productos?q= (HT-05): busca por nombre o EAN entre
- * productos activos, ordena por nombre ascendente y luego por id.
+ * Busca productos activos por nombre o EAN (sin distinguir mayúsculas ni
+ * acentos). No busca por marca ni por presentación y no propone sustitutos.
  */
-export async function listarProductos(q = ''): Promise<ProductosResponse> {
+export async function buscarProductos(q = ''): Promise<ProductosResponse> {
   const consulta = normalizarTexto(q);
   const items = CATALOGO_PRODUCTOS_DEMO.filter((producto) => {
     if (!producto.activo) return false;
     if (consulta === '') return true;
+
     const coincideNombre = normalizarTexto(producto.nombre).includes(consulta);
     const coincideEan = (producto.ean ?? '').includes(consulta);
     return coincideNombre || coincideEan;
