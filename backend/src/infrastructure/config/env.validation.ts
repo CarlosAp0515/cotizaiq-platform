@@ -37,6 +37,15 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   FRONTEND_URL?: string;
+
+  // Seed de la cuenta ADMIN (HU-01): opcional; si faltan, no se crea admin.
+  @IsString()
+  @IsOptional()
+  ADMIN_EMAIL?: string;
+
+  @IsString()
+  @IsOptional()
+  ADMIN_PASSWORD?: string;
 }
 
 export function validateEnvironment(config: Record<string, unknown>) {
