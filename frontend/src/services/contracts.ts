@@ -108,6 +108,76 @@ export interface ComparacionResponse {
   faltantes: ProductoFaltante[];
 }
 
+/* -------------------------------------------------------------------------- */
+/* Catálogo y listas (alineados con shared/contracts/api.types.ts — HT-05)     */
+/* -------------------------------------------------------------------------- */
+
+export interface Producto {
+  id: string;
+  ean: string | null;
+  nombre: string;
+  marca: string;
+  /** Texto visible de la presentación, por ejemplo "1 kg" o "30 unidades". */
+  presentacion: string;
+  unidad: UnidadMedida;
+  activo: boolean;
+}
+
+export interface ProductosResponse {
+  items: Producto[];
+  total: number;
+}
+
+export interface ListaItem {
+  id: string;
+  productoId: string;
+  /** Datos del producto para renderizar la lista sin otra consulta. */
+  producto: Producto;
+  /** Cantidad entera >= 1. */
+  cantidad: number;
+}
+
+export interface ListaDetalle {
+  id: string;
+  nombre: string;
+  items: ListaItem[];
+  creadaEn: string;
+  actualizadaEn: string;
+}
+
+export interface ListaResumen {
+  id: string;
+  nombre: string;
+  cantidadItems: number;
+  totalUnidades: number;
+  actualizadaEn: string;
+}
+
+export interface ListasResponse {
+  items: ListaResumen[];
+}
+
+export interface CrearListaRequest {
+  /** 1 a 80 caracteres después de recortar espacios. */
+  nombre: string;
+}
+
+export interface ActualizarListaRequest {
+  /** 1 a 80 caracteres después de recortar espacios. */
+  nombre: string;
+}
+
+export interface AgregarItemListaRequest {
+  productoId: string;
+  /** Entero >= 1. Si el producto ya existe en la lista, la cantidad se acumula. */
+  cantidad: number;
+}
+
+export interface ActualizarCantidadItemRequest {
+  /** Entero >= 1. */
+  cantidad: number;
+}
+
 export type DemoScenarioKey =
   | 'escenario-1000'
   | 'escenario-1700'

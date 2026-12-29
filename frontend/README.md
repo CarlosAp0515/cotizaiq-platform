@@ -10,12 +10,12 @@ frontend/src/
 │   ├── layout/      # Sidebar escritorio, navegación móvil y contenedor
 │   └── ui/          # Logo SVG y badges accesibles
 ├── features/
-│   ├── lista/       # Carril de @KevinLise (HU-02, HU-03, HU-04)
+│   ├── lista/       # Carril de @KevinLise: Mi lista (HU-03 implementada con borrador local; HU-02/HU-04 pendientes)
 │   ├── preferencias/# Carril de @KevinLise (HU-05)
 │   ├── comparador/  # Carril de @CAMC2901 (HU-07)
 │   ├── recorrido/   # Carril de @CAMC2901 (HU-08)
 │   └── historial/   # Carril de @CAMC2901 (HU-10)
-├── services/        # Contratos alineados con HT-05 y contexto demo
+├── services/        # Contratos HT-05, catálogo demo, contexto demo y borrador de Mi lista
 ├── styles/          # Design tokens y Tailwind CSS
 └── utils/           # Formateo COP (es-CO) y fechas locales
 ```
