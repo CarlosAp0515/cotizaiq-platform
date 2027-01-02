@@ -12,7 +12,7 @@ frontend/src/
 ├── features/
 │   ├── productos/   # Buscador por nombre o EAN y presentación exacta (HU-02)
 │   ├── lista/       # Carril de @KevinLise: Mi lista (HU-03 implementada con borrador local; HU-04 pendiente)
-│   ├── preferencias/# Carril de @KevinLise: Preferencias de sucursales y costos (HU-05)
+│   ├── preferencias/# Carril de @KevinLise: Preferencias de sucursales y costos (HU-05 con seed demo y respaldo local)
 │   ├── comparador/  # Carril de @CAMC2901 (HU-07)
 │   ├── recorrido/   # Carril de @CAMC2901 (HU-08)
 │   └── historial/   # Carril de @CAMC2901 (HU-10)

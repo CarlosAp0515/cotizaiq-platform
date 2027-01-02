@@ -16,11 +16,36 @@ export type CriterioDesempateAplicado =
 
 export type MaxVisitas = 1 | 2;
 
-export interface ParametrosComparacion {
+export interface PreferenciasComparacion {
+  /**
+   * Sucursales candidatas (1 a 3 en el piloto). El motor evalúa las
+   * individuales y las parejas hasta maxVisitas.
+   */
   sucursalIds: string[];
+  /** Máximo de visitas/tiendas usadas en una combinación (1 o 2). */
   maxVisitas: MaxVisitas;
+  /** Entero >= 0 en pesos colombianos. */
   costoPrimeraSalidaCop: number;
+  /** Entero >= 0 en pesos colombianos; se ignora si maxVisitas es 1. */
   costoVisitaAdicionalCop: number;
+}
+
+export type ParametrosComparacion = PreferenciasComparacion;
+
+export interface ItemComparacionRequest {
+  productoId: string;
+  /** Entero >= 1. */
+  cantidad: number;
+}
+
+export interface CrearComparacionRequest extends PreferenciasComparacion {
+  /** Lista no vacía; los productoId no deben repetirse. */
+  items: ItemComparacionRequest[];
+  /**
+   * Opcional. Si se envía, la nueva comparación se guarda como nueva versión
+   * vinculada a una comparación anterior del mismo usuario (HU-10).
+   */
+  comparacionOrigenId?: string | null;
 }
 
 export interface PrecioProductoSucursal {
@@ -111,6 +136,19 @@ export interface ComparacionResponse {
 /* -------------------------------------------------------------------------- */
 /* Catálogo y listas (alineados con shared/contracts/api.types.ts — HT-05)     */
 /* -------------------------------------------------------------------------- */
+
+export interface Sucursal {
+  id: string;
+  cadena: string;
+  nombre: string;
+  ciudad: string;
+  direccion: string;
+  activa: boolean;
+}
+
+export interface SucursalesResponse {
+  items: Sucursal[];
+}
 
 export interface Producto {
   id: string;
