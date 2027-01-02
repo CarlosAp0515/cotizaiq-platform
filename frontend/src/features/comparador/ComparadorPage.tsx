@@ -23,13 +23,13 @@ import {
 import { useDemoContext } from '../../services/demoContext';
 import { formatCOP, formatFechaObservacion } from '../../utils/format';
 
-const SCENARIO_BUTTONS: { key: DemoScenarioKey; label: string }[] = [
-  { key: 'escenario-1000', label: 'Visita +$1.000' },
-  { key: 'escenario-1700', label: 'Empate +$1.700' },
-  { key: 'escenario-5000', label: '1 Visita +$5.000' },
-  { key: 'sin-huevos', label: 'Faltan huevos' },
-  { key: 'tienda-incompleta', label: 'Tienda A incompleta' },
-  { key: 'precio-pendiente', label: 'Precio pendiente' },
+const SCENARIO_BUTTONS: { id: DemoScenarioKey; label: string }[] = [
+  { id: 'escenario-1000', label: 'Visita +$1.000' },
+  { id: 'escenario-1700', label: 'Empate +$1.700' },
+  { id: 'escenario-5000', label: '1 Visita +$5.000' },
+  { id: 'sin-huevos', label: 'Faltan huevos' },
+  { id: 'tienda-incompleta', label: 'Tienda A incompleta' },
+  { id: 'precio-pendiente', label: 'Precio pendiente' },
 ];
 
 function labelCombinacion(sucursalIds: string[]): string {
@@ -98,11 +98,11 @@ export function ComparadorPage() {
         </span>
         {SCENARIO_BUTTONS.map((btn) => (
           <button
-            key={btn.key}
+            key={btn.id}
             type="button"
-            onClick={() => setScenario(btn.key)}
+            onClick={() => setScenario(btn.id)}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              statusMode === 'ready' && scenario === btn.key
+              statusMode === 'ready' && scenario === btn.id
                 ? 'bg-forest text-limeiq'
                 : 'bg-canvas text-forest hover:bg-brand-subtle'
             }`}

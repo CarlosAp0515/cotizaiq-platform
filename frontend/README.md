@@ -12,11 +12,11 @@ frontend/src/
 ├── features/
 │   ├── productos/   # Buscador por nombre o EAN y presentación exacta (HU-02)
 │   ├── lista/       # Carril de @KevinLise: Mi lista (HU-03 implementada con borrador local; HU-04 pendiente)
-│   ├── preferencias/# Carril de @KevinLise (HU-05)
+│   ├── preferencias/# Carril de @KevinLise: Preferencias de sucursales y costos (HU-05)
 │   ├── comparador/  # Carril de @CAMC2901 (HU-07)
 │   ├── recorrido/   # Carril de @CAMC2901 (HU-08)
 │   └── historial/   # Carril de @CAMC2901 (HU-10)
-├── services/        # Contratos HT-05, catálogo demo (GET /api/productos), contexto demo y borrador de Mi lista
+├── services/        # Contratos HT-05, catálogos demo (productos/sucursales), contextos y borrador de Mi lista
 ├── styles/          # Design tokens y Tailwind CSS
 └── utils/           # Formateo COP (es-CO) y fechas locales
 ```

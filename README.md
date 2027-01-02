@@ -87,6 +87,8 @@ cotizaiq-platform/
 ├── backend/                  # API NestJS + TypeScript (Clean Architecture)
 ├── frontend/                 # Aplicación React + TypeScript + Tailwind
 ├── data-ai/                  # Datos, ETL, análisis y scripts de IA
+├── shared/
+│   └── contracts/            # Tipos TS y fixtures/mocks del contrato de API
 └── .github/
     ├── ISSUE_TEMPLATE/       # Plantilla de historia de usuario
     ├── workflows/            # CI de build frontend/backend y sintaxis Python
@@ -156,7 +158,7 @@ Se organiza en:
 - **Producto y alcance:** problema, usuarios, MVP, catálogo piloto, validación con compradores y mockups.
 - **Arquitectura:** Clean Architecture del backend, componentes de frontend, datos y despliegue.
 - **Modelo de datos:** DER, normalización 3FN, restricciones, historial inmutable de ofertas y snapshots de comparación.
-- **Contrato de API:** endpoints, DTOs, errores y ejemplos de los escenarios de la guía.
+- **Contrato de API:** [`docs/contratos-api.md`](docs/contratos-api.md) (endpoints, DTOs, errores y escenarios de la página 3) y [`shared/contracts/`](shared/contracts/README.md) (tipos TS y fixtures compartidos).
 - **Scrum:** actas de planning/review/retrospectiva, acuerdos, impedimentos y evidencias por sprint.
 - **Pruebas:** plan, casos, defectos, correcciones y evidencias de aceptación.
 - **Uso de IA:** registro transparente de herramientas de IA y automatización usadas durante el desarrollo y quién las validó.
